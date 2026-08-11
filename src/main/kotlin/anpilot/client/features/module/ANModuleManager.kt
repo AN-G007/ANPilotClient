@@ -41,6 +41,7 @@ import anpilot.client.features.module.misc.ANAutoEnchantBook
 import anpilot.client.features.module.misc.ANAutoFarm
 import anpilot.client.features.module.misc.ANAutoFish
 import anpilot.client.features.module.misc.ANAutoFeed
+import anpilot.client.features.module.misc.ANAutoTrader
 import anpilot.client.features.module.misc.ANBaseFinder
 import anpilot.client.features.module.misc.ANChatUtils
 import anpilot.client.features.module.misc.ANElytraPilotPlus
@@ -100,6 +101,7 @@ import anpilot.client.features.module.render.ANStorageESP
 import anpilot.client.features.module.render.ANTunnelESP
 import anpilot.client.features.module.render.ANViewModel
 import anpilot.client.features.module.render.ANXRay
+import anpilot.client.features.module.render.ANZoom
 import anpilot.client.features.module.render.ANLogOutPoints
 import anpilot.client.features.module.render.ANDisplayTools
 import anpilot.client.features.module.render.ANPopChams
@@ -155,6 +157,7 @@ class ANModuleManager : ANModuleRegistry {
         ANFreecam(),
         ANFreeLook(),
         ANXRay(),
+        ANZoom(),
         ANLogOutPoints(),
         ANDisplayTools(),
         ANPopChams(),
@@ -202,6 +205,7 @@ class ANModuleManager : ANModuleRegistry {
         ANPlanMove(),
         ANAutoEnchantBook(),
         ANAutoFarm(),
+        ANAutoTrader(),
         ANAutoFish(),
         ANNotifier(),
         ANChatUtils(),
@@ -340,6 +344,8 @@ class ANModuleManager : ANModuleRegistry {
     fun viewModel(): ANViewModel? = get("ViewModel") as? ANViewModel
 
     fun models(): ANModels? = get("Models") as? ANModels
+
+    fun zoom(): ANZoom? = get("Zoom") as? ANZoom
 
     fun fastUse(): ANFastUse? = get("FastUse") as? ANFastUse
 

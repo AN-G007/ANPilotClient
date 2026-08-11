@@ -7,6 +7,7 @@ import anpilot.client.api.module.ANModuleRegistry
 import anpilot.client.features.gui.component.ANCategoryPanel
 import anpilot.client.features.manager.ANConfigManager
 import anpilot.client.features.module.ANBaseModule
+import anpilot.client.features.module.anpilot.ANPilotGuiEditor
 import anpilot.client.features.module.anpilot.ANPilotHud
 import anpilot.client.features.module.anpilot.ANTheme
 import com.mojang.blaze3d.platform.NativeImage
@@ -22,14 +23,12 @@ import javax.imageio.ImageIO
 class ANClickGuiImpl(private val moduleRegistry: ANModuleRegistry) : ANClickGui {
     private var panels: MutableList<ANCategoryPanel>? = null
     private var hudOnly = false
-    private var backgroundFullscreen = false
     private var fullscreenButtonBounds: Rect? = null
 
     private companion object {
         private val FALLBACK_BACKGROUND_IMAGE = Identifier.fromNamespaceAndPath("anpilotclient", "textures/customimage/anpilotclient.png")
         private val CUSTOM_BACKGROUND_IMAGE = Identifier.fromNamespaceAndPath("anpilotclient", "custom_background/click_gui")
         private val logger = LoggerFactory.getLogger("ANClickGui")
-        private const val BACKGROUND_FILE_NAME = "anpilotclient.png"
         private const val PANEL_GAP = 6f
         private const val OUTER_PADDING = 12f
         private const val MIN_CATEGORY_WIDTH = 96f
@@ -77,7 +76,7 @@ class ANClickGuiImpl(private val moduleRegistry: ANModuleRegistry) : ANClickGui 
                 backgroundBounds.y,
                 backgroundBounds.width,
                 backgroundBounds.height,
-                if (backgroundFullscreen) 0f else ANTheme.BgRadius,
+                if (ANTheme.BackgroundFullscreen) 0f else ANTheme.BgRadius,
                 ANTheme.BgTint
             )
         } else {
@@ -94,7 +93,7 @@ class ANClickGuiImpl(private val moduleRegistry: ANModuleRegistry) : ANClickGui 
 
     override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
         if (button == 0 && fullscreenButtonBounds?.contains(mouseX, mouseY) == true) {
-            backgroundFullscreen = !backgroundFullscreen
+            setBackgroundFullscreen(!ANTheme.BackgroundFullscreen)
             return true
         }
         panels?.forEach { if (it.mouseClicked(mouseX, mouseY, button)) return true }
@@ -123,7 +122,6 @@ class ANClickGuiImpl(private val moduleRegistry: ANModuleRegistry) : ANClickGui 
 
     override fun resetView() {
         hudOnly = false
-        backgroundFullscreen = false
         panels = null
     }
 
@@ -163,14 +161,13 @@ class ANClickGuiImpl(private val moduleRegistry: ANModuleRegistry) : ANClickGui 
     private fun onModulePrimaryClick(module: ANBaseModule): Boolean {
         if (module !is ANPilotHud) return false
         hudOnly = true
-        backgroundFullscreen = false
         fullscreenButtonBounds = null
         panels = null
         return true
     }
 
     private fun backgroundBounds(context: ANGuiRenderContext, panelX: Float, panelY: Float, panelWidth: Float, panelHeight: Float): Rect {
-        return if (backgroundFullscreen) {
+        return if (ANTheme.BackgroundFullscreen) {
             Rect(0f, 0f, context.width.toFloat(), context.height.toFloat())
         } else {
             Rect(panelX, panelY, panelWidth, panelHeight)
@@ -197,7 +194,7 @@ class ANClickGuiImpl(private val moduleRegistry: ANModuleRegistry) : ANClickGui 
         val buttonHovered = bounds.contains(mouseX.toDouble(), mouseY.toDouble())
         val fill = if (buttonHovered) ANTheme.BtnHoverFill else ANTheme.SetCtrlFill
         val border = if (buttonHovered) ANTheme.SetAccent else ANTheme.SetCtrlBorder
-        val label = if (backgroundFullscreen) "R" else "F"
+        val label = if (ANTheme.BackgroundFullscreen) "R" else "F"
         context.borderedRoundedRect(buttonX, buttonY, FULLSCREEN_BUTTON_WIDTH, FULLSCREEN_BUTTON_HEIGHT, 3f, 0.7f, fill, border)
         context.text(
             label,
@@ -208,8 +205,18 @@ class ANClickGuiImpl(private val moduleRegistry: ANModuleRegistry) : ANClickGui 
         )
     }
 
+    private fun setBackgroundFullscreen(value: Boolean) {
+        val guiEditor = moduleRegistry.allModules().filterIsInstance<ANPilotGuiEditor>().firstOrNull()
+        if (guiEditor == null) {
+            ANTheme.updateBooleanFromSetting("BackgroundFullscreen", value)
+            return
+        }
+        guiEditor.backgroundFullscreen.setValue(value)
+        guiEditor.syncToTheme()
+    }
+
     private fun backgroundImage(): Identifier {
-        val file = File(ANConfigManager.customBackgroundFolder(), BACKGROUND_FILE_NAME)
+        val file = ANConfigManager.customBackgroundFile(ANTheme.BackgroundFile)
         if (!file.isFile) return FALLBACK_BACKGROUND_IMAGE
 
         val modified = file.lastModified()

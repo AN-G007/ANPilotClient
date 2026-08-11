@@ -1,5 +1,9 @@
 package anpilot.client.features.setting.impl
 
+interface DisplayNamedEnum {
+    val displayName: String
+}
+
 object EnumConverter {
     fun currentEnum(value: Enum<*>): Int = value.javaClass.enumConstants.indexOfFirst { it.name.equals(value.name, ignoreCase = true) }
 
@@ -16,5 +20,5 @@ object EnumConverter {
 
     fun getNames(value: Enum<*>): Array<String> = value.javaClass.enumConstants.map { it.name }.toTypedArray()
 
-    fun getProperName(value: Enum<*>): String = value.name
+    fun getProperName(value: Enum<*>): String = (value as? DisplayNamedEnum)?.displayName ?: value.name
 }

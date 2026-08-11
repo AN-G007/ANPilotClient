@@ -26,7 +26,7 @@ class ModeElement(
         }
         if (button == 1) {
             val modes = setting.getModes()
-            val currentIndex = modes.indexOfFirst { it.equals(setting.currentEnumName(), ignoreCase = true) }
+            val currentIndex = setting.value.ordinal
             setting.setEnumByNumber(if (currentIndex <= 0) modes.lastIndex else currentIndex - 1)
             return true
         }

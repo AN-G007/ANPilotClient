@@ -2,6 +2,7 @@ package anpilot.client.minecraft.mixin;
 
 import anpilot.client.bootstrap.ANServiceRegistry;
 import anpilot.client.features.module.render.ANFreecam;
+import anpilot.client.features.module.render.ANZoom;
 import net.minecraft.client.MouseHandler;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -25,6 +26,14 @@ public abstract class ANFreecamMouseMixin {
     private void onMouseUpdate(CallbackInfo ci) {
         if (!ANServiceRegistry.INSTANCE.isInitialized()) return;
         if (net.minecraft.client.Minecraft.getInstance().screen != null) return;
+
+        ANZoom zoom = ANServiceRegistry.INSTANCE.getRuntime().getModuleManager().zoom();
+        if (zoom != null && zoom.getEnabled()) {
+            double scale = zoom.mouseSensitivityScale();
+            this.accumulatedDX *= scale;
+            this.accumulatedDY *= scale;
+        }
+
         ANFreecam freecam = (ANFreecam) ANServiceRegistry.INSTANCE.getRuntime().getModuleManager().get("Freecam");
         if (freecam == null || !freecam.getEnabled()) return;
 

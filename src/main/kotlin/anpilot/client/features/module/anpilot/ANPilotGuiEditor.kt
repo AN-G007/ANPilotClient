@@ -14,7 +14,7 @@ class ANPilotGuiEditor : ANBaseModule(
     name = "ClickGui",
     description = "Client GUI editor entry.",
     category = ANModuleCategory.CLIENT,
-    chineseName = "界面编辑器"
+    chineseName = "UI编辑器"
 ) {
     enum class Language {
         English,
@@ -33,6 +33,8 @@ class ANPilotGuiEditor : ANBaseModule(
     val groupSelect = addSetting(ANSetting("Pages", Group.FILL))
 
     val bgTint = addSetting(ANSetting("BgTint", ColorGroupSetting(Color(0xFFFFFFFF.toInt(), true).rgb)) { groupSelect.value == Group.FILL })
+    val backgroundFile = addSetting(ANSetting("BgFile", FileSelectSetting(ANConfigManager::customBackgroundFileNames, "anpilotclient.png")) { groupSelect.value == Group.FILL })
+    val backgroundFullscreen = addSetting(ANSetting("BgFScreen", false) { false})
     val panelFill = addSetting(ANSetting("PanelFill", ColorGroupSetting(Color(0xD93B1432.toInt(), true).rgb)) { groupSelect.value == Group.FILL })
     val panelBorder = addSetting(ANSetting("PanelBorder", ColorGroupSetting(Color(0xD9FF8CC8.toInt(), true).rgb)) { groupSelect.value == Group.BORDER })
     val panelText = addSetting(ANSetting("PanelText", ColorGroupSetting(Color(0xFFFFEAF6.toInt(), true).rgb)) { groupSelect.value == Group.FILL })

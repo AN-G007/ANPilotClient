@@ -14,8 +14,10 @@ class ThemeGroupElement(
 ) : ANElement(height = ROW_HEIGHT) {
     private companion object {
         private const val ROWS = 6
+        private const val THEME_ROWS = ROWS - 1
         private const val ROW_HEIGHT = 18f
         private const val ROW_GAP = 2f
+        private const val PAGE_HEIGHT = 14f
         private const val RADIUS = 5f
         private const val BORDER = 1f
         private const val TEXT_SCALE = 0.62f
@@ -29,35 +31,48 @@ class ThemeGroupElement(
     private var inputMode = false
     private var inputRow = -1
     private var inputText = ""
+    private var page = 0
 
     override fun render(context: ANGuiRenderContext, mouseX: Int, mouseY: Int, deltaTicks: Float) {
         val themes = ANConfigManager.themeNames()
         val currentName = ANConfigManager.currentThemeName()
         setting.value.setTheme_Name(currentName)
+        val pageCount = pageCount(themes.size)
+        page = page.coerceIn(0, pageCount - 1)
+        val startIndex = page * THEME_ROWS
+        val rows = visibleThemeRows(themes.size)
 
         height = dynamicHeight(themes.size)
 
-        for (row in 0 until visibleRows(themes.size)) {
+        for (row in 0 until rows) {
             val rowY = y + row * (ROW_HEIGHT + ROW_GAP)
-            if (row < themes.size && row < ROWS - 1) {
-                renderThemeRow(context, mouseX, mouseY, rowY, themes[row], currentName)
-            } else {
-                renderAddRow(context, mouseX, mouseY, row, rowY)
-                break
-            }
+            renderThemeRow(context, mouseX, mouseY, rowY, themes[startIndex + row], currentName)
+        }
+
+        val addRowY = y + rows * (ROW_HEIGHT + ROW_GAP)
+        renderAddRow(context, mouseX, mouseY, rows, addRowY)
+
+        if (pageCount > 1) {
+            renderPageControls(context, mouseX, mouseY, addRowY + ROW_HEIGHT + ROW_GAP)
         }
     }
 
     override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
         if (button != 0 || !isHovered(mouseX, mouseY)) return false
+        val themes = ANConfigManager.themeNames()
+        page = page.coerceIn(0, pageCount(themes.size) - 1)
+        if (handlePageClick(mouseX, mouseY, themes.size)) return true
+
         val row = ((mouseY - y) / (ROW_HEIGHT + ROW_GAP)).toInt()
         if (row !in 0 until ROWS) return false
         val rowY = y + row * (ROW_HEIGHT + ROW_GAP)
         if (mouseY > rowY + ROW_HEIGHT) return false
 
-        val themes = ANConfigManager.themeNames()
-        if (row < themes.size && row < ROWS - 1) {
-            ANConfigManager.chooseTheme(themes[row])
+        val rows = visibleThemeRows(themes.size)
+        if (row < rows) {
+            val index = page * THEME_ROWS + row
+            if (index !in themes.indices) return false
+            ANConfigManager.chooseTheme(themes[index])
             inputMode = false
             inputText = ""
             inputRow = -1
@@ -128,11 +143,52 @@ class ThemeGroupElement(
     }
 
     private fun dynamicHeight(itemCount: Int): Float {
-        val rows = visibleRows(itemCount)
-        return rows * ROW_HEIGHT + (rows - 1).coerceAtLeast(0) * ROW_GAP
+        val rows = visibleThemeRows(itemCount) + 1
+        val listHeight = rows * ROW_HEIGHT + (rows - 1).coerceAtLeast(0) * ROW_GAP
+        return if (pageCount(itemCount) > 1) listHeight + ROW_GAP + PAGE_HEIGHT else listHeight
     }
 
-    private fun visibleRows(itemCount: Int): Int = (itemCount + 1).coerceAtMost(ROWS)
+    private fun visibleThemeRows(itemCount: Int): Int {
+        return (itemCount - page * THEME_ROWS).coerceIn(0, THEME_ROWS)
+    }
+
+    private fun pageCount(itemCount: Int): Int = ((itemCount + THEME_ROWS - 1) / THEME_ROWS).coerceAtLeast(1)
+
+    private fun renderPageControls(context: ANGuiRenderContext, mouseX: Int, mouseY: Int, controlY: Float) {
+        val pageCount = pageCount(ANConfigManager.themeNames().size)
+        val leftWidth = 15f
+        val rightWidth = 15f
+        val label = "${page + 1}/$pageCount"
+        val labelWidth = context.textWidth(label, TEXT_SCALE).toFloat()
+        val leftX = x
+        val rightX = x + width - rightWidth
+        val labelX = x + (width - labelWidth) / 2f
+        val leftHovered = mouseX >= leftX && mouseX <= leftX + leftWidth && mouseY >= controlY && mouseY <= controlY + PAGE_HEIGHT
+        val rightHovered = mouseX >= rightX && mouseX <= rightX + rightWidth && mouseY >= controlY && mouseY <= controlY + PAGE_HEIGHT
+
+        context.borderedRoundedRect(leftX, controlY, leftWidth, PAGE_HEIGHT, RADIUS, BORDER, if (leftHovered) ANTheme.SelHoverFill else ANTheme.SelFill, ANTheme.SelBorder)
+        context.borderedRoundedRect(rightX, controlY, rightWidth, PAGE_HEIGHT, RADIUS, BORDER, if (rightHovered) ANTheme.SelHoverFill else ANTheme.SelFill, ANTheme.SelBorder)
+        context.text("<", leftX + 5f, controlY + 3.5f, ANTheme.SetText.rgb, TEXT_SCALE)
+        context.text(">", rightX + 5f, controlY + 3.5f, ANTheme.SetText.rgb, TEXT_SCALE)
+        context.text(label, labelX, controlY + 3.5f, ANTheme.SetMutedText.rgb, TEXT_SCALE)
+    }
+
+    private fun handlePageClick(mouseX: Double, mouseY: Double, itemCount: Int): Boolean {
+        val count = pageCount(itemCount)
+        if (count <= 1) return false
+        val rows = visibleThemeRows(itemCount) + 1
+        val controlY = y + rows * (ROW_HEIGHT + ROW_GAP)
+        if (mouseY < controlY || mouseY > controlY + PAGE_HEIGHT) return false
+        if (mouseX >= x && mouseX <= x + 28f) {
+            page = (page - 1).coerceAtLeast(0)
+            return true
+        }
+        if (mouseX >= x + width - 28f && mouseX <= x + width) {
+            page = (page + 1).coerceAtMost(count - 1)
+            return true
+        }
+        return false
+    }
 
     private fun cancelInput() {
         inputMode = false

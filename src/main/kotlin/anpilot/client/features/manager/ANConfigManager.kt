@@ -114,6 +114,23 @@ object ANConfigManager {
         return customBackgroundFolder
     }
 
+    fun customBackgroundFileNames(): List<String> {
+        createDirs()
+        return customBackgroundFolder.listFiles()
+            ?.filter { it.isFile && it.extension.lowercase() in DECOR_IMAGE_EXTENSIONS }
+            ?.map { it.name }
+            ?.sorted()
+            ?: emptyList()
+    }
+
+    fun customBackgroundFile(name: String): File {
+        createDirs()
+        val names = customBackgroundFileNames()
+        val clean = cleanName(name)
+        val selected = clean.takeIf { it in names } ?: names.firstOrNull().orEmpty()
+        return File(customBackgroundFolder, selected)
+    }
+
     fun customDecorFolder(): File {
         createDirs()
         return customDecorFolder
@@ -192,6 +209,10 @@ object ANConfigManager {
 
     fun chooseTheme(name: String) {
         val cleanName = cleanName(name).ifEmpty { DEFAULT_THEME }
+        val previousName = cleanName(currentThemeName()).ifEmpty { DEFAULT_THEME }
+        if (!loading && previousName != cleanName) {
+            saveTheme(previousName)
+        }
         val file = themeFile(cleanName)
         if (!file.exists()) saveTheme(cleanName)
         loadTheme(file)
@@ -429,9 +450,11 @@ object ANConfigManager {
                 }
             }
             is ItemSelectSetting -> {
+                current.clear()
                 if (element.isJsonArray) {
-                    current.clear()
                     element.asJsonArray.forEach { current.add(it.asString) }
+                } else if (element.isJsonPrimitive) {
+                    normalizeLegacyItemId(element.asString).takeIf { it.isNotBlank() }?.let { current.add(it) }
                 }
             }
             is ConfigGroupSetting -> current.index = element.asInt
@@ -538,6 +561,14 @@ object ANConfigManager {
     }
 
     private fun cleanName(name: String): String = name.trim().replace(Regex("[\\\\/:*?\"<>|]"), "")
+
+    private fun normalizeLegacyItemId(name: String): String {
+        return name.trim()
+            .lowercase()
+            .removePrefix("item.minecraft.")
+            .removePrefix("block.minecraft.")
+            .removePrefix("minecraft:")
+    }
 
     private val PROJECTION_EXTENSIONS = listOf(".litematic", ".txt", ".csv")
 }

@@ -21,7 +21,7 @@ class StringElement(
         val valueText = if (editing) "${value}_" else value
         val nameWidth = context.textWidth(setting.name, 0.68f)
         val boxX = x + nameWidth + 5f
-        val boxWidth = (width - nameWidth - 5f).coerceAtLeast(40f)
+        val boxWidth = (width - nameWidth - 5f).coerceAtLeast(20f)
 
         context.borderedRoundedRect(boxX, y, boxWidth, height, 4f, 1f, ANTheme.SetCtrlFill, ANTheme.SetCtrlBorder)
         context.text(valueText, boxX + 5f, y + 2f, ANTheme.SetText.rgb, 0.68f)

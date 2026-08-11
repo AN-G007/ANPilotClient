@@ -25,6 +25,10 @@ object ANTheme {
 
     var BgTint: Color = White
         private set
+    var BackgroundFile: String = ""
+        private set
+    var BackgroundFullscreen: Boolean = false
+        private set
     var PanelFill: Color = Color(0xD93B1432.toInt(), true)
         private set
     var PanelBorder: Color = Color(0xD9FF8CC8.toInt(), true)
@@ -147,6 +151,8 @@ object ANTheme {
         BgRadius = floatMap["BgRadius"] ?: 18f
         PanelBorderWidth = floatMap["PanelBorderW"] ?: floatMap["panelBorderW"] ?: 3f
         BtnBorderWidth = floatMap["BtnBorderW"] ?: floatMap["btnBorderW"] ?: 1.5f
+        BackgroundFile = stringMap["BgFile"] ?: stringMap["BackgroundFile"].orEmpty()
+        BackgroundFullscreen = booleanMap["BgFScreen"] ?: booleanMap["BackgroundFullscreen"] ?: false
         DecorEnabled = booleanMap["Decor"] ?: true
         DecorFile = stringMap["DecorFile"].orEmpty()
         DecorDensity = floatMap["DecorDensity"] ?: 0.22f

@@ -16,6 +16,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
@@ -62,6 +63,28 @@ public abstract class ANGameRendererMixin {
             return 0.0f;
         }
         return original;
+    }
+
+    @ModifyArg(
+        method = "renderLevel",
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/client/renderer/ProjectionMatrixBuffer;getBuffer(Lorg/joml/Matrix4f;)Lcom/mojang/blaze3d/buffers/GpuBufferSlice;"
+        ),
+        index = 0
+    )
+    private Matrix4f onLevelProjectionMatrix(Matrix4f original) {
+        if (!ANServiceRegistry.INSTANCE.isInitialized() ||
+            ANServiceRegistry.INSTANCE.getRuntime().getModuleManager().zoom() == null ||
+            !ANServiceRegistry.INSTANCE.getRuntime().getModuleManager().zoom().getEnabled()) {
+            return original;
+        }
+
+        float scale = ANServiceRegistry.INSTANCE.getRuntime().getModuleManager().zoom().projectionScale();
+        if (scale <= 1.0f) {
+            return original;
+        }
+        return original.scale(scale, scale, 1.0f);
     }
 
     @Inject(method = "bobView", at = @At("HEAD"), cancellable = true)
