@@ -4,6 +4,7 @@ import anpilot.client.api.module.ANModuleCategory
 import anpilot.client.api.module.ANModuleState
 import anpilot.client.bootstrap.ANServiceRegistry
 import anpilot.client.features.manager.ANFriendManager
+import anpilot.client.features.manager.CombatTargetProfile
 import anpilot.client.features.module.ANBaseModule
 import anpilot.client.features.module.player.ANPacketMine
 import anpilot.client.features.setting.ANSetting
@@ -63,16 +64,16 @@ class ANAutoMine : ANBaseModule(
     }
 
     private fun findTarget(): Player? {
-        val player = mc.player ?: return null
-        val level = mc.level ?: return null
-        val rangeSq = targetRange.value * targetRange.value
-
-        return level.players()
-            .asSequence()
-            .filter { it !== player && it.isAlive && !it.isSpectator && !it.isCreative }
-            .filter { !ANFriendManager.isFriend(it.name.string) }
-            .filter { player.distanceToSqr(it) <= rangeSq }
-            .minByOrNull { player.distanceToSqr(it) }
+        return ANServiceRegistry.runtime.combatManager.findTarget(
+            CombatTargetProfile(
+                owner = "AutoMine",
+                range = targetRange.value.toDouble(),
+                players = true,
+                hostiles = false,
+                animals = false,
+                sharedGroup = "combat-main"
+            )
+        )?.entity as? Player
     }
 
     private fun getNextAutoMine(target: Player, packetMine: ANPacketMine): BlockPos? {

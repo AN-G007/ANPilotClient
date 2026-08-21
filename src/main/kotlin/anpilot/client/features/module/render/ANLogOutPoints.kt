@@ -144,6 +144,8 @@ class ANLogOutPoints : ANBaseModule(
                 lastKnownStates[player.uuid] = LastKnownPlayerState(player, ticks)
             }
         }
+
+        ensureEntities()
     }
 
     override fun renderWorld(context: LevelRenderContext) {
@@ -286,6 +288,21 @@ class ANLogOutPoints : ANBaseModule(
                 entity.spawnPlayer()
                 spot.entity = entity
             }
+        }
+    }
+
+    private fun ensureEntities() {
+        if (renderMode.value == RenderMode.Box) return
+        val level = mc.level ?: return
+        for (spot in logoutSpots) {
+            val entity = spot.entity
+            if (entity != null && !entity.isRemoved && level.getEntity(entity.id) === entity) continue
+
+            entity?.despawnPlayer()
+            val profile = GameProfile(spot.uuid, spot.name)
+            val newEntity = LogoutPlayerEntity(level, profile, spot)
+            newEntity.spawnPlayer()
+            spot.entity = newEntity
         }
     }
 

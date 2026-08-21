@@ -20,6 +20,7 @@ out vec2 localPosition;
 out vec2 rectangleSize;
 out vec4 vertexColor;
 out float radius;
+flat out int textureRegion;
 
 void main() {
     gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);
@@ -27,4 +28,5 @@ void main() {
     rectangleSize = vec2(float(UV2.x & 65535), float(UV2.y & 65535));
     vertexColor = Color;
     radius = float(UV1.x & 255) / 8.0;
+    textureRegion = UV1.y;
 }

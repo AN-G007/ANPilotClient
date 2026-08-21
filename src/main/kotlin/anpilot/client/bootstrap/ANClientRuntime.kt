@@ -5,6 +5,7 @@ import anpilot.client.api.gui.ANClickGui
 import anpilot.client.api.module.ANModuleRegistry
 import anpilot.client.features.event.ANEventBusImpl
 import anpilot.client.features.gui.ANClickGuiImpl
+import anpilot.client.features.manager.ANCombatManager
 import anpilot.client.features.manager.ANConfigManager
 import anpilot.client.features.manager.ANRotationManager
 import anpilot.client.features.module.ANModuleManager
@@ -14,6 +15,7 @@ class ANClientRuntime(
     val moduleRegistry: ANModuleRegistry,
     val clickGui: ANClickGui,
     val eventBus: ANEventBus,
+    val combatManager: ANCombatManager,
     val rotationManager: ANRotationManager
 ) {
     companion object {
@@ -26,6 +28,7 @@ class ANClientRuntime(
                 moduleRegistry = moduleManager,
                 clickGui = ANClickGuiImpl(moduleManager),
                 eventBus = ANEventBusImpl(),
+                combatManager = ANCombatManager(),
                 rotationManager = ANRotationManager()
             )
         }

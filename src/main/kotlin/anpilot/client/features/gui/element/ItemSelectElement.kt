@@ -8,7 +8,6 @@ import anpilot.client.features.setting.ANSetting
 import anpilot.client.features.setting.impl.ItemSelectSetting
 import net.minecraft.client.Minecraft
 import net.minecraft.client.resources.language.ClientLanguage
-import net.minecraft.client.resources.language.I18n
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
@@ -436,7 +435,6 @@ class ItemSelectElement(
                 else -> null
             }
             language?.getOrDefault(translationKey, fallback)?.let { return it }
-            if (I18n.exists(translationKey)) return I18n.get(translationKey)
             return fallback
         }
 

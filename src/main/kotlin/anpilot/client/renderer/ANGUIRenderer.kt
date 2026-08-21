@@ -41,12 +41,59 @@ object ANGUIRenderer {
         ANRender2DEngine.rect(context, x, y, width, height, color.rgb)
     }
 
-    fun imageRect(context: GuiGraphicsExtractor, texture: Identifier, x: Float, y: Float, width: Float, height: Float, color: Color, scissorArea: ScreenRectangle? = null) {
+    fun imageRect(
+        context: GuiGraphicsExtractor,
+        texture: Identifier,
+        x: Float,
+        y: Float,
+        width: Float,
+        height: Float,
+        color: Color,
+        scissorArea: ScreenRectangle? = null
+    ) {
         ANRender2DEngine.imageRect(context, texture, x, y, width, height, color.rgb, scissorArea)
     }
 
-    fun roundedImageRect(context: GuiGraphicsExtractor, texture: Identifier, x: Float, y: Float, width: Float, height: Float, radius: Float, color: Color, scissorArea: ScreenRectangle? = null) {
+    fun roundedImageRect(
+        context: GuiGraphicsExtractor,
+        texture: Identifier,
+        x: Float,
+        y: Float,
+        width: Float,
+        height: Float,
+        radius: Float,
+        color: Color,
+        scissorArea: ScreenRectangle? = null
+    ) {
         ANRender2DEngine.roundedImageRect(context, texture, x, y, width, height, radius, color.rgb, scissorArea)
+    }
+
+    fun roundedImageRect(
+        context: GuiGraphicsExtractor,
+        texture: Identifier,
+        x: Float,
+        y: Float,
+        width: Float,
+        height: Float,
+        radius: Float,
+        textureRegionX: Int,
+        textureRegionY: Int,
+        color: Color,
+        scissorArea: ScreenRectangle? = null
+    ) {
+        ANRender2DEngine.roundedImageRect(
+            context,
+            texture,
+            x,
+            y,
+            width,
+            height,
+            radius,
+            textureRegionX,
+            textureRegionY,
+            color.rgb,
+            scissorArea
+        )
     }
 
     fun roundedBorderDecor(
@@ -60,7 +107,17 @@ object ANGUIRenderer {
         options: ANProceduralDecorRenderer.RoundedBorderDecorOptions,
         scissorArea: ScreenRectangle? = null
     ) {
-        ANProceduralDecorRenderer.roundedBorderDecor(context, texture, x, y, width, height, radius, options, scissorArea)
+        ANProceduralDecorRenderer.roundedBorderDecor(
+            context,
+            texture,
+            x,
+            y,
+            width,
+            height,
+            radius,
+            options,
+            scissorArea
+        )
     }
 
     fun imageRect(
@@ -92,7 +149,18 @@ object ANGUIRenderer {
         bottomLeftColor: Color,
         scissorArea: ScreenRectangle? = null
     ) {
-        ANRender2DEngine.gradientRect(context, x, y, width, height, topLeftColor.rgb, topRightColor.rgb, bottomRightColor.rgb, bottomLeftColor.rgb, scissorArea)
+        ANRender2DEngine.gradientRect(
+            context,
+            x,
+            y,
+            width,
+            height,
+            topLeftColor.rgb,
+            topRightColor.rgb,
+            bottomRightColor.rgb,
+            bottomLeftColor.rgb,
+            scissorArea
+        )
     }
 
     fun roundedGradientRect(
@@ -108,10 +176,31 @@ object ANGUIRenderer {
         bottomLeftColor: Color,
         scissorArea: ScreenRectangle? = null
     ) {
-        ANRender2DEngine.roundedGradientRect(context, x, y, width, height, radius, topLeftColor.rgb, topRightColor.rgb, bottomRightColor.rgb, bottomLeftColor.rgb, scissorArea)
+        ANRender2DEngine.roundedGradientRect(
+            context,
+            x,
+            y,
+            width,
+            height,
+            radius,
+            topLeftColor.rgb,
+            topRightColor.rgb,
+            bottomRightColor.rgb,
+            bottomLeftColor.rgb,
+            scissorArea
+        )
     }
 
-    fun roundedRect(context: GuiGraphicsExtractor, x: Float, y: Float, width: Float, height: Float, radius: Float, color: Color, scissorArea: ScreenRectangle? = null) {
+    fun roundedRect(
+        context: GuiGraphicsExtractor,
+        x: Float,
+        y: Float,
+        width: Float,
+        height: Float,
+        radius: Float,
+        color: Color,
+        scissorArea: ScreenRectangle? = null
+    ) {
         ANRender2DEngine.roundedRect(context, x, y, width, height, radius, color.rgb, scissorArea)
     }
 
@@ -127,7 +216,18 @@ object ANGUIRenderer {
         borderColor: Color,
         scissorArea: ScreenRectangle? = null
     ) {
-        ANRender2DEngine.borderedRoundedRect(context, x, y, width, height, radius, borderWidth, fillColor.rgb, borderColor.rgb, scissorArea)
+        ANRender2DEngine.borderedRoundedRect(
+            context,
+            x,
+            y,
+            width,
+            height,
+            radius,
+            borderWidth,
+            fillColor.rgb,
+            borderColor.rgb,
+            scissorArea
+        )
     }
 
     fun glowingRoundedRect(
@@ -142,7 +242,18 @@ object ANGUIRenderer {
         glowColor: Color,
         scissorArea: ScreenRectangle? = null
     ) {
-        ANRender2DEngine.glowingRoundedRect(context, x, y, width, height, radius, color.rgb, glowRadius, glowColor.rgb, scissorArea)
+        ANRender2DEngine.glowingRoundedRect(
+            context,
+            x,
+            y,
+            width,
+            height,
+            radius,
+            color.rgb,
+            glowRadius,
+            glowColor.rgb,
+            scissorArea
+        )
     }
 
     fun roundedRectWithGlow(
@@ -186,6 +297,17 @@ object ANGUIRenderer {
         mouseY: Float,
         entity: LivingEntity
     ) {
-        InventoryScreen.extractEntityInInventoryFollowsMouse(context, x, y, width, height, size, 0.0625f, mouseX, mouseY, entity)
+        InventoryScreen.extractEntityInInventoryFollowsMouse(
+            context,
+            x,
+            y,
+            width,
+            height,
+            size,
+            0.0625f,
+            mouseX,
+            mouseY,
+            entity
+        )
     }
 }

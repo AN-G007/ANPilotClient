@@ -1,5 +1,6 @@
 package anpilot.client.features.module.misc
 
+import anpilot.client.minecraft.ANMinecraftRegistries
 import anpilot.client.api.gui.ANGuiRenderContext
 import anpilot.client.api.module.ANModuleCategory
 import anpilot.client.bootstrap.ANServiceRegistry
@@ -654,7 +655,7 @@ class ANMapArt : ANBaseModule(
         val level = mc.level ?: return false
         val player = mc.player ?: return false
         return level.getEntities(player, box) { entity ->
-            !entity.isRemoved && entity.type != EntityType.EXPERIENCE_ORB
+            !entity.isRemoved && entity.type != ANMinecraftRegistries.EXPERIENCE_ORB
         }.isNotEmpty()
     }
 

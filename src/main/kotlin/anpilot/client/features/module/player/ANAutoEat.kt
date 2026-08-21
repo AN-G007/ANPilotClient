@@ -51,7 +51,7 @@ class ANAutoEat : ANBaseModule(
         val minecraft = Minecraft.getInstance()
         val player = minecraft.player ?: return
         eating = true
-        if (minecraft.screen != null && !player.isUsingItem) return
+        if (minecraft.gui.screen() != null && !player.isUsingItem) return
         minecraft.options.keyUse.isDown = true
     }
 

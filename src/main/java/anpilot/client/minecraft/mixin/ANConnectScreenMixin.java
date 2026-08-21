@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ConnectScreen.class)
-public abstract class ANMixinConnectScreen {
+public abstract class ANConnectScreenMixin {
     @Inject(method = "startConnecting", at = @At("HEAD"))
     private static void tryConnectEvent(Screen screen, Minecraft client, ServerAddress address, ServerData info, boolean quickPlay, TransferState transferState, CallbackInfo ci) {
         if (ANServiceRegistry.INSTANCE.isInitialized()) {

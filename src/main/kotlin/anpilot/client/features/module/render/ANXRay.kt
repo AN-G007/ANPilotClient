@@ -37,11 +37,11 @@ class ANXRay : ANBaseModule(
     val whitelist = addSetting(ANSetting("Target", ItemSelectSetting(ORES)))
     val opacity = addSetting(ANSetting("Opacity", 0.0f, 0.0f, 255.0f))
     val exposedOnly = addSetting(ANSetting("ExposedOnly", false))
-    val antiAntiXray = addSetting(ANSetting("AntiAntiXray", false))
-    val antiAntiXrayRange = addSetting(ANSetting("AAXRange", 15, 1, 32) { antiAntiXray.value })
-    val antiAntiXrayPackets = addSetting(ANSetting("AAXPackets", 2, 1, 64) { antiAntiXray.value })
-    val antiAntiXrayStep = addSetting(ANSetting("AAXStep", 2, 1, 4) { antiAntiXray.value })
-    val antiAntiXrayRescanTicks = addSetting(ANSetting("AAXRescan", 20, 1, 200) { antiAntiXray.value })
+    val antiAntiXray = addSetting(ANSetting("NoAntiXray", false))
+    val antiAntiXrayRange = addSetting(ANSetting("Range", 15, 1, 32) { antiAntiXray.value })
+    val antiAntiXrayPackets = addSetting(ANSetting("Packets", 2, 1, 64) { antiAntiXray.value })
+    val antiAntiXrayStep = addSetting(ANSetting("Step", 2, 1, 4) { antiAntiXray.value })
+    val antiAntiXrayRescanTicks = addSetting(ANSetting("Rescan", 20, 1, 200) { antiAntiXray.value })
 
     private val EXPOSED_POS = ThreadLocal.withInitial { BlockPos.MutableBlockPos() }
     private var scanOrigin: BlockPos? = null
@@ -51,12 +51,12 @@ class ANXRay : ANBaseModule(
 
     override fun onEnable() {
         resetAntiAntiXrayScan()
-        mc.levelRenderer.allChanged()
+        refreshLevelGeometry()
     }
 
     override fun onDisable() {
         resetAntiAntiXrayScan()
-        mc.levelRenderer.allChanged()
+        refreshLevelGeometry()
     }
 
     override fun onTick() {
@@ -72,7 +72,7 @@ class ANXRay : ANBaseModule(
     fun onSettingChange(event: ANSettingEvent) {
         if (event.setting == whitelist || event.setting == opacity || event.setting == exposedOnly) {
             if (enabled) {
-                mc.levelRenderer.allChanged()
+                refreshLevelGeometry()
             }
         }
 
@@ -91,6 +91,16 @@ class ANXRay : ANBaseModule(
     fun opacityAlpha(): Int = opacity.value.toInt().coerceIn(0, 255)
 
     fun applyOpacity(color: Int): Int = (color and 0x00FFFFFF) or (opacityAlpha() shl 24)
+
+    private fun refreshLevelGeometry() {
+        val level = mc.level ?: return
+        mc.levelRenderer.invalidateCompiledGeometry(
+            level,
+            mc.options,
+            mc.gameRenderer.mainCamera(),
+            mc.getBlockColors()
+        )
+    }
 
     private fun runAntiAntiXrayScan() {
         val player = mc.player ?: return

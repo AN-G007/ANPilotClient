@@ -1,5 +1,6 @@
 package anpilot.client.features.module.combat
 
+import anpilot.client.minecraft.ANMinecraftRegistries
 import anpilot.client.api.module.ANModuleCategory
 import anpilot.client.api.module.ANModuleState
 import anpilot.client.features.event.ANEventHandler
@@ -133,7 +134,7 @@ class ANFeetPlace : ANBaseModule(
             }
 
             is ClientboundAddEntityPacket -> {
-                if (!sequentialReplace.value || packet.type != EntityType.END_CRYSTAL) return
+                if (!sequentialReplace.value || packet.type != ANMinecraftRegistries.END_CRYSTAL) return
                 val pos = crystalTrapPosition(packet.x, packet.y, packet.z) ?: return
                 if (attackSequential.value) {
                     attackEntityId(packet.id)
@@ -231,7 +232,7 @@ class ANFeetPlace : ANBaseModule(
         val level = mc.level ?: return false
         val player = mc.player ?: return false
         return level.getEntities(player, box) { entity ->
-            !entity.isRemoved && entity.type != EntityType.EXPERIENCE_ORB
+            !entity.isRemoved && entity.type != ANMinecraftRegistries.EXPERIENCE_ORB
         }.isNotEmpty()
     }
 

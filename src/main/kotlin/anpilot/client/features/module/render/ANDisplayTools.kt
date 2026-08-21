@@ -205,7 +205,7 @@ class ANDisplayTools : ANBaseModule(
                         val shulkerMenu = ShulkerBoxMenu(0, player.inventory, simpleContainer)
 
                         mc.execute {
-                            mc.setScreen(ANPeekScreen(shulkerMenu, player.inventory, stack.hoverName))
+                            mc.gui.setScreen(ANPeekScreen(shulkerMenu, player.inventory, stack.hoverName))
                         }
                         return true
                     }
@@ -236,7 +236,7 @@ class ANPeekScreen(menu: ShulkerBoxMenu, inventory: Inventory, title: Component)
                         }
                         val simpleContainer = SimpleContainer(*items)
                         val menu = ShulkerBoxMenu(0, Minecraft.getInstance().player!!.inventory, simpleContainer)
-                        Minecraft.getInstance().setScreen(ANPeekScreen(menu, Minecraft.getInstance().player!!.inventory, stack.hoverName))
+                        Minecraft.getInstance().gui.setScreen(ANPeekScreen(menu, Minecraft.getInstance().player!!.inventory, stack.hoverName))
                         return true
                     }
                 }

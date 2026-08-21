@@ -30,6 +30,7 @@ object ANClientBootstrap {
             .filterIsInstance<ANBaseModule>()
             .filter { it.enabled }
             .forEach { runtime.eventBus.subscribe(it) }
+        runtime.eventBus.subscribe(runtime.combatManager)
         runtime.eventBus.subscribe(runtime.rotationManager)
         runtime.eventBus.subscribe(ConfigLifecycleListener)
 
@@ -54,18 +55,18 @@ object ANClientBootstrap {
             .firstOrNull()
         val bind = guiEditor?.getBind()
         val isDown = bind != null && !bind.mouse && bind.key != -1 && bind.key != 0 && InputConstants.isKeyDown(client.window, bind.key)
-        if (isDown && !clickGuiBindWasDown && client.screen !is ChatScreen) {
+        if (isDown && !clickGuiBindWasDown && client.gui.screen() !is ChatScreen) {
             toggleClickGui(client)
         }
         clickGuiBindWasDown = isDown
     }
 
     private fun toggleClickGui(client: Minecraft) {
-        if (client.screen is ANClickGuiScreen) {
-            client.setScreen(null)
+        if (client.gui.screen() is ANClickGuiScreen) {
+            client.gui.setScreen(null)
         } else {
             ANServiceRegistry.runtime.clickGui.resetView()
-            client.setScreen(ANClickGuiScreen())
+            client.gui.setScreen(ANClickGuiScreen())
         }
     }
 

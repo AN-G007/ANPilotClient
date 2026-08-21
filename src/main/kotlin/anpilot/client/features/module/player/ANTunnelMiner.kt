@@ -40,7 +40,6 @@ class ANTunnelMiner : ANBaseModule(
 
     val lineColor = addSetting(ANSetting("LineColor", ColorGroupSetting(Color(55, 55, 255, 250).rgb)))
     val sideColor = addSetting(ANSetting("FillColor", ColorGroupSetting(Color(9, 255, 0, 60).rgb)))
-    val activeLineColor = addSetting(ANSetting("MineLineColor", ColorGroupSetting(Color(255, 0, 0, 60).rgb)))
     val activeSideColor = addSetting(ANSetting("MineFillColor", ColorGroupSetting(Color(255, 0, 0, 40).rgb)))
 
     private var start: BlockPos? = null
@@ -176,7 +175,7 @@ class ANTunnelMiner : ANBaseModule(
         val sliceBlocks = getBlocksInSlice(length)
         val line = lineColor.value.toANColor()
         val side = sideColor.value.toANColor()
-        val activeLine = activeLineColor.value.toANColor()
+        val activeLine = lineColor.value.toANColor()
         val activeSide = activeSideColor.value.toANColor()
         
         for (pos in sliceBlocks) {

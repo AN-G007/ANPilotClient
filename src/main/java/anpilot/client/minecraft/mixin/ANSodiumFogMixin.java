@@ -9,11 +9,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/**
- * Sodium 雾渲染兼容 Mixin
- * 注入 Sodium 注入到 FogRenderer 的 sodium$getFogParameters 方法
- * 当 NoRender.fog 开启时返回 FogParameters.NONE, 彻底移除雾效
- */
 @Pseudo
 @Mixin(value = FogRenderer.class, priority = 1100)
 public class ANSodiumFogMixin {

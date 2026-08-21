@@ -15,33 +15,114 @@ interface ANGuiRenderContext {
 
     fun blur(x: Float, y: Float, width: Float, height: Float, radius: Float, tint: Color = Color(255, 255, 255, 255))
 
-    fun blur(x: Float, y: Float, width: Float, height: Float, cornerRadius: Float, blurRadius: Float, tint: Color = Color(255, 255, 255, 255))
+    fun blur(
+        x: Float,
+        y: Float,
+        width: Float,
+        height: Float,
+        cornerRadius: Float,
+        blurRadius: Float,
+        tint: Color = Color(255, 255, 255, 255)
+    )
 
     fun rect(x: Float, y: Float, width: Float, height: Float, color: Color)
 
     fun imageRect(texture: Identifier, x: Float, y: Float, width: Float, height: Float, color: Color)
 
-    fun roundedImageRect(texture: Identifier, x: Float, y: Float, width: Float, height: Float, radius: Float, color: Color)
+    fun roundedImageRect(
+        texture: Identifier,
+        x: Float,
+        y: Float,
+        width: Float,
+        height: Float,
+        radius: Float,
+        color: Color
+    )
 
-    fun head(skin: PlayerSkin, x: Float, y: Float, size: Float, color: Color = Color.WHITE)
+    fun head(skin: PlayerSkin, x: Float, y: Float, size: Float, color: Color = Color.WHITE, radius: Float = 0f)
 
-    fun playerModel(x: Int, y: Int, width: Int, height: Int, size: Int, mouseX: Float, mouseY: Float, entity: LivingEntity)
+    fun playerModel(
+        x: Int,
+        y: Int,
+        width: Int,
+        height: Int,
+        size: Int,
+        mouseX: Float,
+        mouseY: Float,
+        entity: LivingEntity
+    )
 
     fun item(stack: ItemStack, x: Float, y: Float, scale: Float = 1f, decorations: Boolean = false)
 
-    fun gradientRect(x: Float, y: Float, width: Float, height: Float, topLeftColor: Color, topRightColor: Color, bottomRightColor: Color, bottomLeftColor: Color)
+    fun gradientRect(
+        x: Float,
+        y: Float,
+        width: Float,
+        height: Float,
+        topLeftColor: Color,
+        topRightColor: Color,
+        bottomRightColor: Color,
+        bottomLeftColor: Color
+    )
 
-    fun roundedGradientRect(x: Float, y: Float, width: Float, height: Float, radius: Float, topLeftColor: Color, topRightColor: Color, bottomRightColor: Color, bottomLeftColor: Color)
+    fun roundedGradientRect(
+        x: Float,
+        y: Float,
+        width: Float,
+        height: Float,
+        radius: Float,
+        topLeftColor: Color,
+        topRightColor: Color,
+        bottomRightColor: Color,
+        bottomLeftColor: Color
+    )
 
     fun roundedRect(x: Float, y: Float, width: Float, height: Float, radius: Float, color: Color)
 
-    fun borderedRoundedRect(x: Float, y: Float, width: Float, height: Float, radius: Float, borderWidth: Float, fillColor: Color, borderColor: Color)
+    fun borderedRoundedRect(
+        x: Float,
+        y: Float,
+        width: Float,
+        height: Float,
+        radius: Float,
+        borderWidth: Float,
+        fillColor: Color,
+        borderColor: Color
+    )
 
-    fun glowingRoundedRect(x: Float, y: Float, width: Float, height: Float, radius: Float, color: Color, glowRadius: Float, glowColor: Color)
+    fun glowingRoundedRect(
+        x: Float,
+        y: Float,
+        width: Float,
+        height: Float,
+        radius: Float,
+        color: Color,
+        glowRadius: Float,
+        glowColor: Color
+    )
 
-    fun roundedRectWithGlow(x: Float, y: Float, width: Float, height: Float, radius: Float, borderWidth: Float, fillColor: Color, borderColor: Color, glowRadius: Float, glowColor: Color)
+    fun roundedRectWithGlow(
+        x: Float,
+        y: Float,
+        width: Float,
+        height: Float,
+        radius: Float,
+        borderWidth: Float,
+        fillColor: Color,
+        borderColor: Color,
+        glowRadius: Float,
+        glowColor: Color
+    )
 
-    fun roundedBorderDecor(texture: Identifier, x: Float, y: Float, width: Float, height: Float, radius: Float, options: ANProceduralDecorRenderer.RoundedBorderDecorOptions)
+    fun roundedBorderDecor(
+        texture: Identifier,
+        x: Float,
+        y: Float,
+        width: Float,
+        height: Float,
+        radius: Float,
+        options: ANProceduralDecorRenderer.RoundedBorderDecorOptions
+    )
 
     fun text(text: String, x: Float, y: Float, color: Int)
 

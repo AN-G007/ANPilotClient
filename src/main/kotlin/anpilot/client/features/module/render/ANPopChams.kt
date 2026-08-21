@@ -14,7 +14,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext
 import net.minecraft.client.Minecraft
 import net.minecraft.client.model.player.PlayerModel
 import net.minecraft.client.model.geom.ModelLayers
-import net.minecraft.client.renderer.MultiBufferSource
+import net.minecraft.client.renderer.SubmitNodeCollector
 import net.minecraft.client.renderer.entity.state.AvatarRenderState
 import net.minecraft.client.renderer.rendertype.RenderType
 import net.minecraft.client.renderer.rendertype.RenderTypes
@@ -27,7 +27,6 @@ import net.minecraft.world.entity.player.Player
 import net.minecraft.world.level.GameType
 import java.awt.Color
 import java.util.concurrent.CopyOnWriteArrayList
-import com.mojang.blaze3d.vertex.VertexConsumer
 
 class ANPopChams : ANBaseModule(
     name = "PopChams",
@@ -92,16 +91,16 @@ class ANPopChams : ANBaseModule(
 
         val partialTick = mc.deltaTracker.getGameTimeDeltaPartialTick(true)
         val poseStack = context.poseStack()
-        val bufferSource = Minecraft.getInstance().renderBuffers().bufferSource()
+        val submitNodeCollector = context.submitNodeCollector()
 
         popList.forEach { person ->
-            renderEntity(poseStack, bufferSource, person.player, person.modelPlayer, person.texture, person.getAlphaClamped(), partialTick)
+            renderEntity(poseStack, submitNodeCollector, person.player, person.modelPlayer, person.texture, person.getAlphaClamped(), partialTick)
         }
     }
 
     private fun renderEntity(
         matrices: PoseStack,
-        bufferSource: MultiBufferSource,
+        submitNodeCollector: SubmitNodeCollector,
         entity: Player,
         modelBase: PlayerModel,
         texture: Identifier,
@@ -115,7 +114,7 @@ class ANPopChams : ANBaseModule(
         modelBase.jacket.visible = secondLayer.value
         modelBase.hat.visible = secondLayer.value
 
-        val camera = mc.gameRenderer.mainCamera
+        val camera = mc.gameRenderer.mainCamera()
         val cameraPos = camera.position()
         val x = entity.x - cameraPos.x
         val y = entity.y - cameraPos.y
@@ -148,21 +147,18 @@ class ANPopChams : ANBaseModule(
             RenderTypes.entityTranslucent(texture)
         }
 
-        val vertexConsumer = bufferSource.getBuffer(renderType)
-        modelBase.renderToBuffer(matrices, vertexConsumer, 15728880, OverlayTexture.NO_OVERLAY, colorInt)
+        submitNodeCollector.submitModel(
+            modelBase,
+            AvatarRenderState(),
+            matrices,
+            renderType,
+            15728880,
+            OverlayTexture.NO_OVERLAY,
+            colorInt,
+            null
+        )
 
         matrices.popPose()
-    }
-
-    private fun renderToBuffer(
-        modelBase: PlayerModel,
-        poseStack: PoseStack,
-        vertexConsumer: VertexConsumer,
-        light: Int,
-        overlay: Int,
-        color: Int
-    ) {
-        modelBase.renderToBuffer(poseStack, vertexConsumer, light, overlay, color)
     }
 
     private fun prepareScale(matrixStack: PoseStack) {

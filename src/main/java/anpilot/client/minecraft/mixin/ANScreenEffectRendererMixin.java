@@ -4,17 +4,16 @@ import anpilot.client.bootstrap.ANServiceRegistry;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.ScreenEffectRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(ScreenEffectRenderer.class)
 public abstract class ANScreenEffectRendererMixin {
-    @WrapOperation(method = "renderScreenEffect", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;renderTex(Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;)V"))
-    private void noWallOverlay(TextureAtlasSprite sprite, PoseStack poseStack, MultiBufferSource bufferSource, Operation<Void> original) {
+    @WrapOperation(method = "submit", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;submitBlockSprite(Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;I)V"))
+    private void noWallOverlay(TextureAtlasSprite sprite, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int color, Operation<Void> original) {
         if (ANServiceRegistry.INSTANCE.isInitialized() &&
             ANServiceRegistry.INSTANCE.getRuntime().getModuleManager().noRender() != null &&
             ANServiceRegistry.INSTANCE.getRuntime().getModuleManager().noRender().getEnabled() &&
@@ -22,11 +21,11 @@ public abstract class ANScreenEffectRendererMixin {
             return;
         }
 
-        original.call(sprite, poseStack, bufferSource);
+        original.call(sprite, poseStack, submitNodeCollector, color);
     }
 
-    @WrapOperation(method = "renderScreenEffect", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;renderFire(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;)V"))
-    private void noFireOverlay(PoseStack poseStack, MultiBufferSource bufferSource, TextureAtlasSprite sprite, Operation<Void> original) {
+    @WrapOperation(method = "submit", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;submitFire(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;)V"))
+    private void noFireOverlay(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, TextureAtlasSprite sprite, Operation<Void> original) {
         if (ANServiceRegistry.INSTANCE.isInitialized() &&
             ANServiceRegistry.INSTANCE.getRuntime().getModuleManager().noRender() != null &&
             ANServiceRegistry.INSTANCE.getRuntime().getModuleManager().noRender().getEnabled() &&
@@ -34,6 +33,6 @@ public abstract class ANScreenEffectRendererMixin {
             return;
         }
 
-        original.call(poseStack, bufferSource, sprite);
+        original.call(poseStack, submitNodeCollector, sprite);
     }
 }

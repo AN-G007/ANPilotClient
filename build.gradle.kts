@@ -35,10 +35,10 @@ dependencies {
 	implementation("net.fabricmc.fabric-api:fabric-api:${providers.gradleProperty("fabric_api_version").get()}")
 
 	// Fabric API. This is technically optional, but you probably want it anyway.
-	implementation("maven.modrinth:sodium:mc26.1.1-0.8.9-fabric")
+	implementation("maven.modrinth:sodium:mc26.2-0.9.1-fabric")
 	implementation("net.fabricmc:fabric-language-kotlin:${providers.gradleProperty("fabric_kotlin_version").get()}")
 
-	compileOnly("meteordevelopment:baritone:26.1-SNAPSHOT")
+	compileOnly("meteordevelopment:baritone:26.2-SNAPSHOT")
 }
 
 tasks.processResources {
@@ -70,7 +70,15 @@ java {
 
 tasks.jar {
 	val projectName = project.name
+	val minecraftVersion = providers.gradleProperty("minecraft_version").get()
+	val modVersion = providers.gradleProperty("mod_version").get()
+
+	archiveFileName.set("${projectName}-mc${minecraftVersion}-v${modVersion}.jar")
+
 	inputs.property("projectName", projectName)
+	inputs.property("minecraftVersion", minecraftVersion)
+	inputs.property("modVersion", modVersion)
+
 
 	from("LICENSE") {
 		rename { "${it}_$projectName" }

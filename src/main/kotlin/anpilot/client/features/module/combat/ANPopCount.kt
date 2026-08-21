@@ -2,11 +2,13 @@ package anpilot.client.features.module.combat
 
 import anpilot.client.api.module.ANModuleCategory
 import anpilot.client.api.module.ANModuleState
+import anpilot.client.bootstrap.ANServiceRegistry
 import anpilot.client.features.event.ANEventHandler
 import anpilot.client.features.event.impl.ANTickEvent
 import anpilot.client.features.event.impl.GameJoinedEvent
 import anpilot.client.features.event.impl.GameLeftEvent
 import anpilot.client.features.event.impl.PacketEvent
+import anpilot.client.features.manager.CombatTargetProfile
 import anpilot.client.features.module.ANBaseModule
 import anpilot.client.features.setting.ANSetting
 import net.minecraft.ChatFormatting
@@ -155,7 +157,7 @@ class ANPopCount : ANBaseModule(
     }
 
     private fun sendChat(mc: Minecraft, message: Component) {
-        mc.gui.chat.addClientSystemMessage(message)
+        mc.gui.hud.getChat().addClientSystemMessage(message)
     }
 
     private fun popMessage(name: String, pops: Int): Component {
@@ -177,23 +179,22 @@ class ANPopCount : ANBaseModule(
     }
 
     private fun findTarget(localPlayer: Player): Player? {
-        val level = Minecraft.getInstance().level ?: return null
-        var best: Player? = null
-        var bestDist = Double.MAX_VALUE
-
-        for (player in level.players()) {
-            if (player === localPlayer) continue
-            if (!player.isAlive) continue
-
-            val dist = localPlayer.distanceToSqr(player)
-            if (dist < bestDist) {
-                bestDist = dist
-                best = player
-            }
-        }
-
-        return best
+        if (!ANServiceRegistry.isInitialized) return null
+        return ANServiceRegistry.runtime.combatManager.findTarget(
+            CombatTargetProfile(
+                owner = "PopCount",
+                range = POP_TARGET_RANGE,
+                players = true,
+                hostiles = false,
+                animals = false,
+                sharedGroup = "combat-main"
+            )
+        )?.entity as? Player
     }
 
     private data class TotemData(val lastPopTime: Long, val pops: Int)
+
+    private companion object {
+        private const val POP_TARGET_RANGE = 256.0
+    }
 }

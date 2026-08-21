@@ -1,6 +1,8 @@
 package anpilot.client.features.ai.utils.litematic
 
 import anpilot.client.features.ai.utils.LitematicLoader
+import com.mojang.blaze3d.IndexType
+import com.mojang.blaze3d.PrimitiveTopology
 import com.mojang.blaze3d.buffers.GpuBuffer
 import com.mojang.blaze3d.buffers.GpuBufferSlice
 import com.mojang.blaze3d.systems.RenderPass
@@ -23,9 +25,10 @@ import net.minecraft.client.renderer.texture.TextureAtlas
 import net.minecraft.client.resources.model.geometry.BakedQuad
 import net.minecraft.core.BlockPos
 import net.minecraft.world.level.block.RenderShape
+import org.joml.Matrix4f
+import java.util.Optional
 import java.util.EnumMap
 import java.util.OptionalDouble
-import java.util.OptionalInt
 import java.util.function.Supplier
 
 
@@ -120,7 +123,7 @@ class LitematicSectionMeshCache {
         val quadOutput = BlockQuadOutput { x, y, z, quad, instance ->
             val layer = quad.materialInfo().layer()
             val builder = builders.getOrPut(layer) {
-                BufferBuilder(pack.buffer(layer), VertexFormat.Mode.QUADS, layer.vertexFormat())
+                BufferBuilder(pack.buffer(layer), PrimitiveTopology.QUADS, layer.vertexFormat())
             }
             putBlockBakedQuad(builder, x, y, z, quad, instance)
         }
@@ -215,19 +218,19 @@ class LitematicSectionMeshCache {
             null
         }
 
-        return LayerMesh(vertexBuffer, indexBuffer, drawState.mode(), drawState.indexType(), drawState.indexCount())
+        return LayerMesh(vertexBuffer, indexBuffer, drawState.primitiveTopology(), drawState.indexType(), drawState.indexCount())
     }
 
     private fun beginPass(layer: ChunkSectionLayer): RenderPass? {
-        val renderTarget = mc.mainRenderTarget
-        val color = RenderSystem.outputColorTextureOverride ?: renderTarget.colorTextureView ?: return null
-        val depth = RenderSystem.outputDepthTextureOverride ?: if (renderTarget.useDepth) renderTarget.depthTextureView else null
+        val renderTarget = mc.gameRenderer.mainRenderTarget()
+        val color = RenderSystem.outputColorTextureOverride ?: renderTarget.getColorTextureView() ?: return null
+        val depth = RenderSystem.outputDepthTextureOverride ?: if (renderTarget.useDepth) renderTarget.getDepthTextureView() else null
         val encoder = RenderSystem.getDevice().createCommandEncoder()
         val renderPass = if (depth != null) {
             encoder.createRenderPass(
                 Supplier { "anpilot_litematic/${layer.label()}" },
                 color,
-                OptionalInt.empty(),
+                Optional.empty(),
                 depth,
                 OptionalDouble.empty()
             )
@@ -235,7 +238,7 @@ class LitematicSectionMeshCache {
             encoder.createRenderPass(
                 Supplier { "anpilot_litematic/${layer.label()}" },
                 color,
-                OptionalInt.empty()
+                Optional.empty()
             )
         }
 
@@ -253,7 +256,7 @@ class LitematicSectionMeshCache {
         textureAtlasHeight: Int
     ): Map<LitematicLoader.SectionKey, GpuBufferSlice> {
         val infos = HashMap<LitematicLoader.SectionKey, GpuBufferSlice>(visibleSections.size)
-        val modelView = RenderSystem.getModelViewMatrix()
+        val modelView = Matrix4f(RenderSystem.getModelViewMatrixCopy())
         for (section in visibleSections) {
             val origin = section.origin()
             infos[section.key] = RenderSystem.getDynamicUniforms().writeChunkSections(
@@ -273,7 +276,7 @@ class LitematicSectionMeshCache {
 
     private fun drawLayer(renderPass: RenderPass, layerMesh: LayerMesh, chunkSection: GpuBufferSlice) {
         renderPass.setUniform("ChunkSection", chunkSection)
-        renderPass.setVertexBuffer(0, layerMesh.vertexBuffer)
+        renderPass.setVertexBuffer(0, layerMesh.vertexBuffer.slice())
 
         val indexBuffer = layerMesh.indexBuffer
         if (indexBuffer != null) {
@@ -283,7 +286,7 @@ class LitematicSectionMeshCache {
             renderPass.setIndexBuffer(sequential.getBuffer(layerMesh.indexCount), sequential.type())
         }
 
-        renderPass.drawIndexed(0, 0, layerMesh.indexCount, 1)
+        renderPass.drawIndexed(0, 0, layerMesh.indexCount, 1, 0)
     }
 
     private fun LitematicLoader.RenderSection.origin(): BlockPos {
@@ -315,8 +318,8 @@ class LitematicSectionMeshCache {
     private data class LayerMesh(
         val vertexBuffer: GpuBuffer,
         val indexBuffer: GpuBuffer?,
-        val mode: VertexFormat.Mode,
-        val indexType: VertexFormat.IndexType,
+        val mode: PrimitiveTopology,
+        val indexType: IndexType,
         val indexCount: Int
     ) : AutoCloseable {
         override fun close() {

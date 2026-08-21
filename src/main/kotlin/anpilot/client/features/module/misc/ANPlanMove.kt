@@ -94,7 +94,7 @@ class ANPlanMove : ANBaseModule(
     private fun startDrinking() {
         val player = mc.player ?: return
         drinking = true
-        if (mc.screen != null && !player.isUsingItem) return
+        if (mc.gui.screen() != null && !player.isUsingItem) return
         mc.options.keyUse.isDown = true
     }
 
@@ -213,7 +213,7 @@ class ANPlanMove : ANBaseModule(
     }
 
     private fun hasRaidBossBar(): Boolean {
-        val overlay = runCatching { mc.gui.bossOverlay as ANBossHealthOverlayAccessor }.getOrNull() ?: return false
+        val overlay = runCatching { mc.gui.hud.getBossOverlay() as ANBossHealthOverlayAccessor }.getOrNull() ?: return false
         return overlay.events.values.any { event ->
             val name = event.name.string
             name.contains("袭击") || name.contains("Raid", ignoreCase = true)

@@ -46,6 +46,7 @@ class ANAutoEnchantBook : ANBaseModule(
         HELMET("头盔"),
         BOOTS("鞋子"),
         SWORD("剑"),
+        OTHER("其他"),
         BOW("弓"),
         CROSSBOW("弩"),
         TRIDENT("三叉戟"),
@@ -82,6 +83,11 @@ class ANAutoEnchantBook : ANBaseModule(
     val knockback = addSetting(ANSetting("击退", false) { groupSelect.value == EnchantGroup.SWORD })
     val fireAspect = addSetting(ANSetting("火焰附加", false) { groupSelect.value == EnchantGroup.SWORD })
     val looting = addSetting(ANSetting("抢夺", false) { groupSelect.value == EnchantGroup.SWORD })
+    val sweepingEdge = addSetting(ANSetting("横扫之刃", false) { groupSelect.value == EnchantGroup.SWORD })
+
+    val density = addSetting(ANSetting("致密", false) { groupSelect.value == EnchantGroup.OTHER })
+    val breach = addSetting(ANSetting("破甲", false) { groupSelect.value == EnchantGroup.OTHER })
+    val lunge = addSetting(ANSetting("突进", false) { groupSelect.value == EnchantGroup.OTHER })
 
     val power = addSetting(ANSetting("力量", false) { groupSelect.value == EnchantGroup.BOW })
     val punch = addSetting(ANSetting("冲击", false) { groupSelect.value == EnchantGroup.BOW })
@@ -153,7 +159,7 @@ class ANAutoEnchantBook : ANBaseModule(
                     }
                     isLibrarian(target) -> {
                         craftTable = getCraftingPos(target)
-                        if (mc.screen is MerchantScreen) {
+                        if (mc.gui.screen() is MerchantScreen) {
                             moduleStage = StateStage.CHECK_BOOKS
                         } else {
                             interactVillager(target)
@@ -212,7 +218,7 @@ class ANAutoEnchantBook : ANBaseModule(
             }
 
             StateStage.CHECK_BOOKS -> {
-                val screen = mc.screen as? MerchantScreen ?: return resetToFind()
+                val screen = mc.gui.screen() as? MerchantScreen ?: return resetToFind()
                 val menu: MerchantMenu = screen.menu
                 val match = findMatchingOffer(menu.offers)
                 player.closeContainer()
@@ -396,6 +402,10 @@ class ANAutoEnchantBook : ANBaseModule(
         TargetEnchant(Enchantments.KNOCKBACK, 2, knockback, "击退2"),
         TargetEnchant(Enchantments.FIRE_ASPECT, 2, fireAspect, "火焰附加2"),
         TargetEnchant(Enchantments.LOOTING, 3, looting, "抢夺3"),
+        TargetEnchant(Enchantments.SWEEPING_EDGE, 3, sweepingEdge, "横扫之刃3"),
+        TargetEnchant(Enchantments.DENSITY, 5, density, "致密5"),
+        TargetEnchant(Enchantments.BREACH, 4, breach, "破甲4"),
+        TargetEnchant(Enchantments.LUNGE, 3, lunge, "突进3"),
         TargetEnchant(Enchantments.POWER, 5, power, "力量5"),
         TargetEnchant(Enchantments.PUNCH, 2, punch, "冲击2"),
         TargetEnchant(Enchantments.FLAME, null, flame, "火矢"),

@@ -33,7 +33,7 @@ class ANMiddleClick : ANBaseModule(
     fun onTick(event: ANTickEvent) {
         val player = mc.player ?: return
 
-        if (mc.screen == null) {
+        if (mc.gui.screen() == null) {
             if (mc.options.keyPickItem.isDown) {
                 if (player.isFallFlying && !mc.options.keySprint.isDown) {
                     Action.Firework.doAction(event)

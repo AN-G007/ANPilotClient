@@ -26,7 +26,7 @@ class ANAutoDrop : ANBaseModule(
         val player = mc.player ?: return
         val gameMode = mc.gameMode ?: return
 
-        if (mc.screen is AbstractContainerScreen<*> && mc.screen !is InventoryScreen) {
+        if (mc.gui.screen() is AbstractContainerScreen<*> && mc.gui.screen() !is InventoryScreen) {
             return
         }
 

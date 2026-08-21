@@ -21,7 +21,7 @@ class ANGuiMove : ANBaseModule(
     fun onTick(event: ANTickEvent) {
         val player = mc.player ?: return
         if (mc.level == null) return
-        if (mc.screen == null || mc.screen is ChatScreen) return
+        if (mc.gui.screen() == null || mc.gui.screen() is ChatScreen) return
 
         KeyMapping.setAll()
 

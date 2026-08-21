@@ -24,7 +24,7 @@ class ANLootStealer : ANBaseModule(
     @ANEventHandler
     fun onTick(event: ANTickEvent) {
         if (mc.player == null) return
-        val screen = mc.screen
+        val screen = mc.gui.screen()
         
         if (screen is ContainerScreen) {
             if (isStealing) return

@@ -18,7 +18,7 @@ public abstract class ANTitleScreenMixin {
     @Inject(method = "extractRenderState", at = @At("TAIL"))
     private void onRender(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
         Minecraft mc = Minecraft.getInstance();
-        Identifier texture = Identifier.parse("anpilotclient:textures/icons/anpilot.png");
-        context.blit((RenderPipeline) RenderPipelines.GUI_TEXTURED, texture, mc.getWindow().getGuiScaledWidth() - 35, 0, 0.0f, 0.0f, 35, 10, 35, 10);
+        Identifier texture = Identifier.parse("anpilotclient:textures/icons/version.png");
+        context.blit((RenderPipeline) RenderPipelines.GUI_TEXTURED, texture, mc.getWindow().getGuiScaledWidth() - 60, 0, 0.0f, 0.0f, 60, 15, 60, 15);
     }
 }

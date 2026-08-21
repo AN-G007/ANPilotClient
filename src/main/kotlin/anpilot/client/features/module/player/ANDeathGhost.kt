@@ -25,8 +25,8 @@ class ANDeathGhost : ANBaseModule(
     fun onTick(event: ANTickEvent) {
         val player = mc.player ?: return
 
-        if (mc.screen is DeathScreen) {
-            mc.setScreen(null)
+        if (mc.gui.screen() is DeathScreen) {
+            mc.gui.setScreen(null)
             if (!active) {
                 active = true
             }

@@ -5,7 +5,6 @@ import anpilot.client.renderer.ANColor
 import com.mojang.blaze3d.vertex.PoseStack
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext
 import net.minecraft.client.Minecraft
-import net.minecraft.client.renderer.LevelRenderer
 import net.minecraft.client.renderer.block.BlockModelRenderState
 import net.minecraft.client.renderer.block.BlockModelResolver
 import net.minecraft.client.renderer.block.model.BlockDisplayContext
@@ -21,6 +20,7 @@ import net.minecraft.nbt.ListTag
 import net.minecraft.nbt.NbtAccounter
 import net.minecraft.nbt.NbtIo
 import net.minecraft.resources.Identifier
+import net.minecraft.util.LightCoordsUtil
 import net.minecraft.world.level.block.RenderShape
 import net.minecraft.world.level.block.Rotation as BlockRotation
 import net.minecraft.world.level.block.Blocks
@@ -312,7 +312,7 @@ object LitematicLoader {
         val level = Minecraft.getInstance().level ?: return
         val modelState = blockModelRenderState(stateToRender)
         if (modelState.isEmpty) return
-        val light = LevelRenderer.getLightCoords(level, block.pos)
+        val light = LightCoordsUtil.getLightCoords(level, block.pos)
 
         poseStack.pushPose()
         poseStack.translate(block.pos.x - camera.x, block.pos.y - camera.y, block.pos.z - camera.z)

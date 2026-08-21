@@ -16,7 +16,7 @@ class ANPilotHud : ANBaseModule(
     val hud = addSetting(ANSetting("ANPilotHud", HudGroupSetting(0f, 0f)))
 
     override fun onEnable() {
-        Minecraft.getInstance().setScreen(ANHudEditorScreen())
+        Minecraft.getInstance().gui.setScreen(ANHudEditorScreen())
         disable()
     }
 }

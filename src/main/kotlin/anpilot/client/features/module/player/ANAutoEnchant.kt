@@ -512,7 +512,7 @@ class ANAutoEnchant : ANBaseModule(
     )
 
     private fun updateLookedChest() {
-        if (mc.screen != null) return
+        if (mc.gui.screen() != null) return
         val hit = mc.hitResult as? BlockHitResult ?: return
         if (hit.type != HitResult.Type.BLOCK) return
         val state = mc.level?.getBlockState(hit.blockPos) ?: return

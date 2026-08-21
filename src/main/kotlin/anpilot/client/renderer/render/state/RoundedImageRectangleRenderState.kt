@@ -23,7 +23,9 @@ class RoundedImageRectangleRenderState(
     private val height: Float,
     private val radius: Float,
     private val color: Int,
-    private val scissorArea: ScreenRectangle?
+    private val scissorArea: ScreenRectangle?,
+    private val textureRegionX: Int? = null,
+    private val textureRegionY: Int? = null
 ) : GuiElementRenderState {
     private val safeRadius = min(radius, min(width, height) / 2f)
     private val bounds = ScreenRectangle(x.roundToInt(), y.roundToInt(), width.roundToInt(), height.roundToInt())
@@ -39,7 +41,8 @@ class RoundedImageRectangleRenderState(
 
     override fun textureSetup(): TextureSetup {
         val textureView = Minecraft.getInstance().textureManager.getTexture(texture).textureView
-        return TextureSetup.singleTexture(textureView, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR))
+        val filterMode = if (textureRegionX == null || textureRegionY == null) FilterMode.LINEAR else FilterMode.NEAREST
+        return TextureSetup.singleTexture(textureView, RenderSystem.getSamplerCache().getClampToEdge(filterMode))
     }
 
     override fun scissorArea(): ScreenRectangle? = scissorArea
@@ -49,12 +52,18 @@ class RoundedImageRectangleRenderState(
     private fun vertex(vertexConsumer: VertexConsumer, screenX: Float, screenY: Float, localX: Float, localY: Float) {
         vertexConsumer.addVertexWith2DPose(pose, screenX, screenY)
             .setUv(localX, localY)
-            .setUv1(packRadius(), 0)
+            .setUv1(packRadius(), packTextureRegion())
             .setUv2(packWidth(), packHeight())
             .setColor(color)
     }
 
     private fun packRadius(): Int = (safeRadius * 8f).roundToInt().coerceIn(0, 255)
+
+    private fun packTextureRegion(): Int {
+        val regionX = textureRegionX ?: return -1
+        val regionY = textureRegionY ?: return -1
+        return (regionY.coerceIn(0, 255) shl 8) or regionX.coerceIn(0, 255)
+    }
 
     private fun packWidth(): Int = width.roundToInt().coerceIn(0, 65535)
 

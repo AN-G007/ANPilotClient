@@ -1,5 +1,6 @@
 package anpilot.client.features.module.combat
 
+import anpilot.client.minecraft.ANMinecraftRegistries
 import anpilot.client.api.module.ANModuleCategory
 import anpilot.client.api.module.ANModuleState
 import anpilot.client.bootstrap.ANServiceRegistry
@@ -9,7 +10,7 @@ import anpilot.client.features.event.impl.EventEntitySpawnPost
 import anpilot.client.features.event.impl.EventPreSync
 import anpilot.client.features.event.impl.GameLeftEvent
 import anpilot.client.features.event.impl.PacketEvent
-import anpilot.client.features.manager.ANFriendManager
+import anpilot.client.features.manager.CombatTargetProfile
 import anpilot.client.features.manager.inventory.Inventory
 import anpilot.client.features.manager.rotation.RotationUtil
 import anpilot.client.features.module.ANBaseModule
@@ -343,15 +344,30 @@ class ANAutoCrystal : ANBaseModule(
 
     private fun findTarget(): LivingEntity? {
         val player = mc.player ?: return null
-        val level = mc.level ?: return null
-        val rangeSq = targetRange.value * targetRange.value
 
-        return level.entitiesForRendering()
-            .asSequence()
-            .mapNotNull { it as? LivingEntity }
-            .filter { it !== player && it.isAlive && isValidTarget(it) }
-            .filter { player.distanceToSqr(it) <= rangeSq }
-            .minByOrNull { player.distanceToSqr(it) }
+        return ANServiceRegistry.runtime.combatManager.findTarget(
+            CombatTargetProfile(
+                owner = "AutoCrystal",
+                range = targetRange.value.toDouble(),
+                players = targetPlayers.value,
+                hostiles = false,
+                animals = false,
+                sharedGroup = "combat-main",
+                additionalEntityPredicate = { entity ->
+                    (targetHostiles.value && entity is Monster) ||
+                        (targetPassives.value && isPassive(entity))
+                },
+                predicate = predicate@ { combatTarget ->
+                    val entity = combatTarget.entity
+                    if (entity is Player && !targetNakeds.value && isNaked(entity)) return@predicate false
+                    entity is LivingEntity
+                },
+                score = score@ { combatTarget ->
+                    val entity = combatTarget.entity as? LivingEntity ?: return@score Double.MAX_VALUE
+                    player.distanceToSqr(entity)
+                }
+            )
+        )?.entity as? LivingEntity
     }
 
     private fun findBestAttackCrystal(target: LivingEntity): AttackData? {
@@ -510,18 +526,6 @@ class ANAutoCrystal : ANBaseModule(
         }
     }
 
-    private fun isValidTarget(entity: LivingEntity): Boolean {
-        if (entity is Player) {
-            if (!targetPlayers.value || entity.isSpectator || entity.isCreative) return false
-            if (!targetNakeds.value && isNaked(entity)) return false
-            return !ANFriendManager.isFriend(entity.name.string)
-        }
-
-        if (targetHostiles.value && entity is Monster) return true
-        if (targetPassives.value && isPassive(entity)) return true
-        return false
-    }
-
     private fun isPassive(entity: Entity): Boolean {
         return entity is Animal ||
             entity is WaterAnimal ||
@@ -594,9 +598,9 @@ class ANAutoCrystal : ANBaseModule(
         val level = mc.level ?: return false
         val player = mc.player ?: return false
         return level.getEntities(player, box) { entity ->
-            entity.type != EntityType.EXPERIENCE_ORB &&
-                entity.type != EntityType.END_CRYSTAL &&
-                (!ignoreItems || entity.type != EntityType.ITEM)
+            entity.type != ANMinecraftRegistries.EXPERIENCE_ORB &&
+                entity.type != ANMinecraftRegistries.END_CRYSTAL &&
+                (!ignoreItems || entity.type != ANMinecraftRegistries.ITEM)
         }.isNotEmpty()
     }
 

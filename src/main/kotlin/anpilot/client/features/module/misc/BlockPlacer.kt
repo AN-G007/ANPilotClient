@@ -1,5 +1,6 @@
 package anpilot.client.features.module.misc
 
+import anpilot.client.minecraft.ANMinecraftRegistries
 import anpilot.client.bootstrap.ANServiceRegistry
 import anpilot.client.features.manager.inventory.Inventory
 import anpilot.client.features.manager.inventory.SilentSwapType
@@ -604,7 +605,7 @@ class BlockPlacer(private val context: Context) {
         val level = mc.level ?: return false
         val player = mc.player ?: return false
         return level.getEntities(player, box) { entity ->
-            !entity.isRemoved && entity.type == EntityType.PLAYER
+            !entity.isRemoved && entity.type == ANMinecraftRegistries.PLAYER
         }.isNotEmpty()
     }
 

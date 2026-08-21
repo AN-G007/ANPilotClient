@@ -33,7 +33,15 @@ class MinecraftGuiRenderContext(
         ANGUIRenderer.blur(context, x, y, width, height, radius, tint, scissorArea)
     }
 
-    override fun blur(x: Float, y: Float, width: Float, height: Float, cornerRadius: Float, blurRadius: Float, tint: Color) {
+    override fun blur(
+        x: Float,
+        y: Float,
+        width: Float,
+        height: Float,
+        cornerRadius: Float,
+        blurRadius: Float,
+        tint: Color
+    ) {
         ANGUIRenderer.blur(context, x, y, width, height, cornerRadius, blurRadius, tint, scissorArea)
     }
 
@@ -45,18 +53,80 @@ class MinecraftGuiRenderContext(
         ANGUIRenderer.imageRect(context, texture, x, y, width, height, color, scissorArea)
     }
 
-    override fun roundedImageRect(texture: Identifier, x: Float, y: Float, width: Float, height: Float, radius: Float, color: Color) {
+    override fun roundedImageRect(
+        texture: Identifier,
+        x: Float,
+        y: Float,
+        width: Float,
+        height: Float,
+        radius: Float,
+        color: Color
+    ) {
         ANGUIRenderer.roundedImageRect(context, texture, x, y, width, height, radius, color, scissorArea)
     }
 
-    override fun head(skin: PlayerSkin, x: Float, y: Float, size: Float, color: Color) {
+    override fun head(skin: PlayerSkin, x: Float, y: Float, size: Float, color: Color, radius: Float) {
         val drawSize = size.toInt()
         val texture = skin.body().texturePath()
-        context.blit(RenderPipelines.GUI_TEXTURED, texture, x.toInt(), y.toInt(), 8f, 8f, drawSize, drawSize, 8, 8, 64, 64)
-        context.blit(RenderPipelines.GUI_TEXTURED, texture, x.toInt(), y.toInt(), 40f, 8f, drawSize, drawSize, 8, 8, 64, 64)
+        if (radius <= 0f) {
+            context.blit(
+                RenderPipelines.GUI_TEXTURED,
+                texture,
+                x.toInt(),
+                y.toInt(),
+                8f,
+                8f,
+                drawSize,
+                drawSize,
+                8,
+                8,
+                64,
+                64
+            )
+            context.blit(
+                RenderPipelines.GUI_TEXTURED,
+                texture,
+                x.toInt(),
+                y.toInt(),
+                40f,
+                8f,
+                drawSize,
+                drawSize,
+                8,
+                8,
+                64,
+                64
+            )
+            return
+        }
+
+        val drawLength = drawSize.toFloat()
+        ANGUIRenderer.roundedImageRect(context, texture, x, y, drawLength, drawLength, radius, 8, 8, color, scissorArea)
+        ANGUIRenderer.roundedImageRect(
+            context,
+            texture,
+            x,
+            y,
+            drawLength,
+            drawLength,
+            radius,
+            40,
+            8,
+            color,
+            scissorArea
+        )
     }
 
-    override fun playerModel(x: Int, y: Int, width: Int, height: Int, size: Int, mouseX: Float, mouseY: Float, entity: LivingEntity) {
+    override fun playerModel(
+        x: Int,
+        y: Int,
+        width: Int,
+        height: Int,
+        size: Int,
+        mouseX: Float,
+        mouseY: Float,
+        entity: LivingEntity
+    ) {
         ANGUIRenderer.playerModel(context, x, y, width, height, size, mouseX, mouseY, entity)
     }
 
@@ -70,28 +140,134 @@ class MinecraftGuiRenderContext(
         context.pose().popMatrix()
     }
 
-    override fun gradientRect(x: Float, y: Float, width: Float, height: Float, topLeftColor: Color, topRightColor: Color, bottomRightColor: Color, bottomLeftColor: Color) {
-        ANGUIRenderer.gradientRect(context, x, y, width, height, topLeftColor, topRightColor, bottomRightColor, bottomLeftColor, scissorArea)
+    override fun gradientRect(
+        x: Float,
+        y: Float,
+        width: Float,
+        height: Float,
+        topLeftColor: Color,
+        topRightColor: Color,
+        bottomRightColor: Color,
+        bottomLeftColor: Color
+    ) {
+        ANGUIRenderer.gradientRect(
+            context,
+            x,
+            y,
+            width,
+            height,
+            topLeftColor,
+            topRightColor,
+            bottomRightColor,
+            bottomLeftColor,
+            scissorArea
+        )
     }
 
-    override fun roundedGradientRect(x: Float, y: Float, width: Float, height: Float, radius: Float, topLeftColor: Color, topRightColor: Color, bottomRightColor: Color, bottomLeftColor: Color) {
-        ANGUIRenderer.roundedGradientRect(context, x, y, width, height, radius, topLeftColor, topRightColor, bottomRightColor, bottomLeftColor, scissorArea)
+    override fun roundedGradientRect(
+        x: Float,
+        y: Float,
+        width: Float,
+        height: Float,
+        radius: Float,
+        topLeftColor: Color,
+        topRightColor: Color,
+        bottomRightColor: Color,
+        bottomLeftColor: Color
+    ) {
+        ANGUIRenderer.roundedGradientRect(
+            context,
+            x,
+            y,
+            width,
+            height,
+            radius,
+            topLeftColor,
+            topRightColor,
+            bottomRightColor,
+            bottomLeftColor,
+            scissorArea
+        )
     }
 
     override fun roundedRect(x: Float, y: Float, width: Float, height: Float, radius: Float, color: Color) {
         ANGUIRenderer.roundedRect(context, x, y, width, height, radius, color, scissorArea)
     }
 
-    override fun borderedRoundedRect(x: Float, y: Float, width: Float, height: Float, radius: Float, borderWidth: Float, fillColor: Color, borderColor: Color) {
-        ANGUIRenderer.borderedRoundedRect(context, x, y, width, height, radius, borderWidth, fillColor, borderColor, scissorArea)
+    override fun borderedRoundedRect(
+        x: Float,
+        y: Float,
+        width: Float,
+        height: Float,
+        radius: Float,
+        borderWidth: Float,
+        fillColor: Color,
+        borderColor: Color
+    ) {
+        ANGUIRenderer.borderedRoundedRect(
+            context,
+            x,
+            y,
+            width,
+            height,
+            radius,
+            borderWidth,
+            fillColor,
+            borderColor,
+            scissorArea
+        )
     }
 
-    override fun glowingRoundedRect(x: Float, y: Float, width: Float, height: Float, radius: Float, color: Color, glowRadius: Float, glowColor: Color) {
-        ANGUIRenderer.glowingRoundedRect(context, x, y, width, height, radius, color, glowRadius, glowColor, scissorArea)
+    override fun glowingRoundedRect(
+        x: Float,
+        y: Float,
+        width: Float,
+        height: Float,
+        radius: Float,
+        color: Color,
+        glowRadius: Float,
+        glowColor: Color
+    ) {
+        ANGUIRenderer.glowingRoundedRect(
+            context,
+            x,
+            y,
+            width,
+            height,
+            radius,
+            color,
+            glowRadius,
+            glowColor,
+            scissorArea
+        )
     }
 
-    override fun roundedRectWithGlow(x: Float, y: Float, width: Float, height: Float, radius: Float, borderWidth: Float, fillColor: Color, borderColor: Color, glowRadius: Float, glowColor: Color) {
-        ANGUIRenderer.roundedRectWithGlow(context, x, y, width, height, radius, borderWidth, fillColor, borderColor, glowRadius, glowColor, scissorArea)
+    override fun roundedRectWithGlow(
+        x: Float,
+        y: Float,
+        width: Float,
+        height: Float,
+        radius: Float,
+        borderWidth: Float,
+        fillColor: Color,
+        borderColor: Color,
+        glowRadius: Float,
+        glowColor: Color
+    ) {
+        ANGUIRenderer.roundedRectWithGlow(
+            context,
+            x,
+            y,
+            width,
+            height,
+            radius,
+            borderWidth,
+            fillColor,
+            borderColor,
+            glowRadius,
+            glowColor,
+            scissorArea
+        )
     }
 
     override fun roundedBorderDecor(

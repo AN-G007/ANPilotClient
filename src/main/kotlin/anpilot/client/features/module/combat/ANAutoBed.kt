@@ -1,12 +1,14 @@
 package anpilot.client.features.module.combat
 
+import anpilot.client.minecraft.ANMinecraftRegistries
 import anpilot.client.api.module.ANModuleCategory
 import anpilot.client.api.module.ANModuleState
+import anpilot.client.bootstrap.ANServiceRegistry
 import anpilot.client.features.event.ANEventHandler
 import anpilot.client.features.event.ANEventPriority
 import anpilot.client.features.event.impl.EventPreSync
 import anpilot.client.features.event.impl.GameLeftEvent
-import anpilot.client.features.manager.ANFriendManager
+import anpilot.client.features.manager.CombatTargetProfile
 import anpilot.client.features.manager.inventory.Inventory
 import anpilot.client.features.manager.inventory.SilentSwapType
 import anpilot.client.features.manager.rotation.RotationUtil
@@ -89,7 +91,7 @@ class ANAutoBed : ANBaseModule(
         plan = nextPlan
 
         if (dimensionCheck.value && !canBedExplode(nextPlan.bedHead)) {
-            mc.gui.chat.addClientSystemMessage(Component.literal("搂c[AutoBed] Beds do not explode in this dimension. Disabling."))
+            mc.gui.hud.getChat().addClientSystemMessage(Component.literal("搂c[AutoBed] Beds do not explode in this dimension. Disabling."))
             disable()
             return
         }
@@ -299,23 +301,29 @@ class ANAutoBed : ANBaseModule(
     }
 
     private fun findTarget(): Player? {
-        val player = mc.player ?: return null
-        val level = mc.level ?: return null
-        val rangeSq = targetRange.value * targetRange.value
-
-        return level.players()
-            .asSequence()
-            .filter { it !== player && isValidTarget(it) }
-            .filter { player.distanceToSqr(it) <= rangeSq }
-            .minByOrNull { player.distanceToSqr(it) }
+        return ANServiceRegistry.runtime.combatManager.findTarget(
+            CombatTargetProfile(
+                owner = "AutoBed",
+                range = targetRange.value.toDouble(),
+                players = true,
+                hostiles = false,
+                animals = false,
+                sharedGroup = "combat-main"
+            )
+        )?.entity as? Player
     }
 
     private fun isValidTarget(player: Player?): Boolean {
-        if (player == null) return false
-        return player.isAlive &&
-            !player.isSpectator &&
-            !player.isCreative &&
-            !ANFriendManager.isFriend(player.name.string)
+        return player != null && ANServiceRegistry.runtime.combatManager.isValidTarget(
+            player,
+            CombatTargetProfile(
+                owner = "AutoBed",
+                range = targetRange.value.toDouble(),
+                players = true,
+                hostiles = false,
+                animals = false
+            )
+        )
     }
 
     private fun canPlaceBedSpace(plan: BedPlan): Boolean {
@@ -371,7 +379,7 @@ class ANAutoBed : ANBaseModule(
         val level = mc.level ?: return false
         val player = mc.player ?: return false
         return level.getEntities(player, box) { entity ->
-            !entity.isRemoved && entity.type != EntityType.EXPERIENCE_ORB
+            !entity.isRemoved && entity.type != ANMinecraftRegistries.EXPERIENCE_ORB
         }.isNotEmpty()
     }
 

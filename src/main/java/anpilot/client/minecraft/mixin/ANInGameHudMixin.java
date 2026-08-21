@@ -6,8 +6,8 @@ import anpilot.client.features.event.impl.Render2DEvent;
 import anpilot.client.features.event.impl.ANMinecraftEvents;
 import anpilot.client.minecraft.gui.ANHudOffsets;
 import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.Hud;
 import net.minecraft.world.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.ModifyConstant;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(Gui.class)
+@Mixin(Hud.class)
 public abstract class ANInGameHudMixin {
     @Inject(method = "extractRenderState", at = @At("TAIL"))
     private void renderHook(GuiGraphicsExtractor context, DeltaTracker tickCounter, CallbackInfo ci) {
@@ -57,7 +57,7 @@ public abstract class ANInGameHudMixin {
         return original + ANHudOffsets.hotBarStatusOffset();
     }
 
-    @ModifyArg(method = "extractCameraOverlays", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;extractTextureOverlay(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/resources/Identifier;F)V", ordinal = 0), index = 2)
+    @ModifyArg(method = "extractCameraOverlays", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Hud;extractTextureOverlay(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/resources/Identifier;F)V", ordinal = 0), index = 2)
     private float onRenderPumpkinOverlay(float alpha) {
         ANNoRender noRender = noRender();
         if (noRender != null && noRender.getNoPumpkinOverlay().getValue()) {
@@ -66,7 +66,7 @@ public abstract class ANInGameHudMixin {
         return alpha;
     }
 
-    @ModifyArg(method = "extractCameraOverlays", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;extractTextureOverlay(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/resources/Identifier;F)V", ordinal = 1), index = 2, require = 0)
+    @ModifyArg(method = "extractCameraOverlays", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Hud;extractTextureOverlay(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/resources/Identifier;F)V", ordinal = 1), index = 2, require = 0)
     private float onRenderPowderSnowOverlay(float alpha) {
         ANNoRender noRender = noRender();
         if (noRender != null && noRender.getNoPowderSnowOverlay().getValue()) {

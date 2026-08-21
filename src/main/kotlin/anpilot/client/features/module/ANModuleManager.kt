@@ -20,6 +20,7 @@ import anpilot.client.features.module.combat.ANAutoTotem
 import anpilot.client.features.module.combat.ANFeetPlace
 import anpilot.client.features.module.combat.ANKillAura
 import anpilot.client.features.module.combat.ANKnockback
+import anpilot.client.features.module.combat.ANPearlBlocker
 import anpilot.client.features.module.combat.ANPopCount
 import anpilot.client.features.module.hud.ANCoordinate
 import anpilot.client.features.module.hud.ANDropsList
@@ -55,14 +56,14 @@ import anpilot.client.features.module.misc.ANNotifier
 import anpilot.client.features.module.misc.ANPlanMove
 import anpilot.client.features.module.movement.ANAntiKnockBack
 import anpilot.client.features.module.movement.ANAntiWeb
+import anpilot.client.features.module.movement.ANBoatFly
+import anpilot.client.features.module.movement.ANFlight
 import anpilot.client.features.module.movement.ANGuiMove
 import anpilot.client.features.module.movement.ANNoSlow
-import anpilot.client.features.module.movement.ANPacketFly
 import anpilot.client.features.module.movement.ANAutoFollow
 import anpilot.client.features.module.movement.ANPhase
 import anpilot.client.features.module.movement.ANParkour
 import anpilot.client.features.module.movement.ANBoost
-import anpilot.client.features.module.movement.ANElytraBoost
 import anpilot.client.features.module.player.ANDeathGhost
 import anpilot.client.features.module.player.ANAirPlace
 import anpilot.client.features.module.player.ANAutoArmour
@@ -137,6 +138,7 @@ class ANModuleManager : ANModuleRegistry {
         ANBowAim(),
         ANAutoTotem(),
         ANFeetPlace(),
+        ANPearlBlocker(),
         ANPopCount(),
         ANKillAura(),
         ANKnockback(),
@@ -167,14 +169,14 @@ class ANModuleManager : ANModuleRegistry {
         ANGuiMove(),
         ANAntiKnockBack(),
         ANNoSlow(),
-        ANPacketFly(),
+        ANFlight(),
+        ANBoatFly(),
         ANBoost(),
-        ANElytraBoost(),
         ANAutoFollow(),
         ANPhase(),
         ANParkour(),
         ANSafeWalk(),
-        
+
 
         ANDeathGhost(),
 
@@ -284,7 +286,7 @@ class ANModuleManager : ANModuleRegistry {
     }
 
     fun onKeyPressed(key: Int) {
-        if (key == -1 || key == 0 || Minecraft.getInstance().screen != null) return
+        if (key == -1 || key == 0 || Minecraft.getInstance().gui.screen() != null) return
         notifyBindSettings(key, mouse = false)
         modules.filterIsInstance<ANBaseModule>()
             .filter { module -> module.getBind().key == key && module.getBind().mouse.not() }
@@ -292,14 +294,14 @@ class ANModuleManager : ANModuleRegistry {
     }
 
     fun onKeyReleased(key: Int) {
-        if (key == -1 || key == 0 || Minecraft.getInstance().screen != null) return
+        if (key == -1 || key == 0 || Minecraft.getInstance().gui.screen() != null) return
         modules.filterIsInstance<ANBaseModule>()
             .filter { module -> module.getBind().key == key && module.getBind().hold && module.getBind().mouse.not() }
             .forEach { it.disable() }
     }
 
     fun onMousePressed(button: Int) {
-        if (button == -1 || Minecraft.getInstance().screen != null) return
+        if (button == -1 || Minecraft.getInstance().gui.screen() != null) return
         notifyBindSettings(button, mouse = true)
         modules.filterIsInstance<ANBaseModule>()
             .filter { it.enabled }
@@ -310,7 +312,7 @@ class ANModuleManager : ANModuleRegistry {
     }
 
     fun onMouseReleased(button: Int) {
-        if (button == -1 || Minecraft.getInstance().screen != null) return
+        if (button == -1 || Minecraft.getInstance().gui.screen() != null) return
         modules.filterIsInstance<ANBaseModule>()
             .filter { module -> module.getBind().key == button && module.getBind().hold && module.getBind().mouse }
             .forEach { it.disable() }

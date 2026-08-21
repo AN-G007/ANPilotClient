@@ -25,7 +25,7 @@ public abstract class ANFreecamMouseMixin {
     @Inject(method = "handleAccumulatedMovement", at = @At("HEAD"), cancellable = true)
     private void onMouseUpdate(CallbackInfo ci) {
         if (!ANServiceRegistry.INSTANCE.isInitialized()) return;
-        if (net.minecraft.client.Minecraft.getInstance().screen != null) return;
+        if (net.minecraft.client.Minecraft.getInstance().gui.screen() != null) return;
 
         ANZoom zoom = ANServiceRegistry.INSTANCE.getRuntime().getModuleManager().zoom();
         if (zoom != null && zoom.getEnabled()) {

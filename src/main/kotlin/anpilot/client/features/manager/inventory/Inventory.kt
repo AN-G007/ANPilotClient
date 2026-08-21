@@ -422,7 +422,7 @@ object Inventory {
     }
 
     fun isInInventoryScreen(): Boolean =
-        mc.screen is AbstractContainerScreen<*>
+        mc.gui.screen() is AbstractContainerScreen<*>
 
     fun toMenuSlot(slot: Int): Int = when {
         slot == OFFHAND_INVENTORY_SLOT -> OFFHAND_MENU_SLOT

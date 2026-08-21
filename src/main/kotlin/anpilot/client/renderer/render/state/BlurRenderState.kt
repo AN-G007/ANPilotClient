@@ -37,7 +37,7 @@ class BlurRenderState(
     override fun pipeline(): RenderPipeline = ANRenderPipelines.BLUR
 
     override fun textureSetup(): TextureSetup = TextureSetup.singleTexture(
-        Minecraft.getInstance().mainRenderTarget.colorTextureView!!,
+        Minecraft.getInstance().gameRenderer.mainRenderTarget().getColorTextureView()!!,
         RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
     )
 

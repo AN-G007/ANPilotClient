@@ -1,12 +1,12 @@
 package anpilot.client.features.ai.task.basefinder
 
+import anpilot.client.minecraft.ANMinecraftRegistries
 import net.minecraft.core.BlockPos
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.ChunkPos
 import net.minecraft.world.level.block.BarrelBlock
 import net.minecraft.world.level.block.BeaconBlock
 import net.minecraft.world.level.block.BedBlock
-import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.BrewingStandBlock
 import net.minecraft.world.level.block.ChestBlock
 import net.minecraft.world.level.block.ConduitBlock
@@ -56,16 +56,5 @@ object BaseFinderScanner {
         return false
     }
 
-    private val COPPER_BLOCKS = setOf(
-        Blocks.COPPER_BLOCK,
-        Blocks.CUT_COPPER,
-        Blocks.EXPOSED_COPPER,
-        Blocks.WEATHERED_COPPER,
-        Blocks.OXIDIZED_COPPER,
-        Blocks.WAXED_COPPER_BLOCK,
-        Blocks.WAXED_CUT_COPPER,
-        Blocks.WAXED_EXPOSED_COPPER,
-        Blocks.WAXED_WEATHERED_COPPER,
-        Blocks.WAXED_OXIDIZED_COPPER
-    )
+    private val COPPER_BLOCKS = ANMinecraftRegistries.COPPER_BLOCKS
 }

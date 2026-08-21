@@ -83,7 +83,7 @@ class ANFreecam : ANBaseModule(
     }
 
     fun onMouseMove(cursorDeltaX: Double, cursorDeltaY: Double) {
-        if (mc.screen != null) return
+        if (mc.gui.screen() != null) return
         yaw = Mth.wrapDegrees((yaw + cursorDeltaX.toFloat() * MOUSE_SENSITIVITY).toDouble()).toFloat()
         pitch = Mth.clamp(pitch + cursorDeltaY.toFloat() * MOUSE_SENSITIVITY, -90.0f, 90.0f)
     }
@@ -132,7 +132,7 @@ class ANFreecam : ANBaseModule(
     }
 
     private fun getMovement(): Vec3 {
-        if (mc.screen != null) return Vec3.ZERO
+        if (mc.gui.screen() != null) return Vec3.ZERO
         val options = mc.options
         var movement = Vec3.ZERO
 

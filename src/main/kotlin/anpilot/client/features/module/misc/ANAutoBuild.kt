@@ -184,9 +184,9 @@ class ANAutoBuild : ANBaseModule(
     override fun onTick() {
         if (fullNullCheck()) return
         
-        val screen = mc.screen
+        val screen = mc.gui.screen()
         if (building && screen != null && screen.javaClass.name.contains("SignEdit")) {
-            mc.setScreen(null)
+            mc.gui.setScreen(null)
         }
 
         if (file.value.currentFileName() != loadedFileName) {

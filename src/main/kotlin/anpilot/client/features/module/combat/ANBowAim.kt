@@ -4,7 +4,7 @@ import anpilot.client.api.module.ANModuleCategory
 import anpilot.client.bootstrap.ANServiceRegistry
 import anpilot.client.features.event.ANEventHandler
 import anpilot.client.features.event.impl.GameLeftEvent
-import anpilot.client.features.manager.ANFriendManager
+import anpilot.client.features.manager.CombatTargetProfile
 import anpilot.client.features.manager.rotation.RotateMode
 import anpilot.client.features.manager.rotation.Rotation
 import anpilot.client.features.manager.rotation.RotationPriority
@@ -12,6 +12,7 @@ import anpilot.client.features.module.ANBaseModule
 import anpilot.client.features.setting.ANSetting
 import net.minecraft.util.Mth
 import net.minecraft.world.InteractionHand
+import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.BowItem
 import net.minecraft.world.item.Items
@@ -25,20 +26,37 @@ import kotlin.math.sqrt
 
 class ANBowAim : ANBaseModule(
     name = "BowAim",
-    description = "自动蓄力并静默预瞄玩家后释放弓箭",
+    description = "自动蓄力并静默预瞄目标后释放弓箭",
     category = ANModuleCategory.COMBAT,
-    chineseName = "弓箭预瞄"
+    chineseName = "弓箭光环"
 ) {
-    val range = addSetting(ANSetting("Range", 80.0f, 8.0f, 160.0f))
-    val fov = addSetting(ANSetting("Fov", 120.0f, 5.0f, 180.0f))
-    val rotate = addSetting(ANSetting("Rotate", RotateMode.SILENT))
-    val autoCharge = addSetting(ANSetting("AutoCharge", true))
-    val releasePower = addSetting(ANSetting("ReleasePower", 0.98f, 0.1f, 1.0f))
-    val aimHeight = addSetting(ANSetting("AimHeight", 0.62f, 0.1f, 1.0f))
-    val maxPredictTicks = addSetting(ANSetting("PredictTicks", 8.0f, 0.0f, 20.0f))
+    val page = addSetting(ANSetting("Page", Page.PRE_AIM))
+
+    val range = addSetting(ANSetting("Range", 80.0f, 8.0f, 160.0f) { isPage(Page.PRE_AIM) })
+    val fov = addSetting(ANSetting("Fov", 120.0f, 5.0f, 180.0f) { isPage(Page.PRE_AIM) })
+    val rotate = addSetting(ANSetting("Rotate", RotateMode.SILENT) { isPage(Page.PRE_AIM) })
+    val autoCharge = addSetting(ANSetting("AutoCharge", true) { isPage(Page.PRE_AIM) })
+    val releasePower = addSetting(ANSetting("ReleasePower", 0.98f, 0.1f, 1.0f) { isPage(Page.PRE_AIM) })
+    val aimHeight = addSetting(ANSetting("AimHeight", 0.62f, 0.1f, 1.0f) { isPage(Page.PRE_AIM) })
+    val predict = addSetting(ANSetting("Predict", true) { isPage(Page.PRE_AIM) })
+    val maxPredictTicks = addSetting(ANSetting("PredictTicks", 8.0f, 0.0f, 20.0f) {
+        isPage(Page.PRE_AIM) && predict.value
+    })
+
+    val targetPlayers = addSetting(ANSetting("Players", true) { isPage(Page.TARGET) })
+    val targetHostiles = addSetting(ANSetting("Hostiles", true) { isPage(Page.TARGET) })
+    val targetAngry = addSetting(ANSetting("OnlyAngry", true) { isPage(Page.TARGET) && targetHostiles.value })
+    val targetAnimals = addSetting(ANSetting("Animals", false) { isPage(Page.TARGET) })
 
     private var autoUsingBow = false
     private var releaseCooldownTicks = 0
+
+    enum class Page {
+        PRE_AIM,
+        TARGET
+    }
+
+    private fun isPage(target: Page): Boolean = page.value == target
 
     override fun onDisable() {
         stopAutoUse()
@@ -144,31 +162,38 @@ class ANBowAim : ANBaseModule(
             stack.`is`(Items.SPECTRAL_ARROW)
     }
 
-    private fun findTarget(player: Player): Player? {
-        val level = mc.level ?: return null
-        val maxDistance = range.value.toDouble()
-        val maxDistanceSq = maxDistance * maxDistance
+    private fun findTarget(player: Player): LivingEntity? {
         val maxFov = fov.value
-        val eye = player.eyePosition
+        val power = BowItem.getPowerForTime(player.getTicksUsingItem()).coerceAtLeast(0.1f)
 
-        return level.players()
-            .asSequence()
-            .filter { it !== player && it.isAlive && !it.isSpectator && !it.isCreative }
-            .filter { !ANFriendManager.isFriend(it.name.string) }
-            .filter { it.boundingBox.distanceToSqr(eye) <= maxDistanceSq }
-            .mapNotNull { target ->
-                val rotation = calculateBowRotation(player, target)
-                val fovToTarget = Rotation(player).fov(rotation)
-                if (fovToTarget > maxFov) return@mapNotNull null
-                val point = predictedAimPoint(player, target, BowItem.getPowerForTime(player.getTicksUsingItem()).coerceAtLeast(0.1f))
-                if (!canSeePoint(player, point)) return@mapNotNull null
-                TargetScore(target, player.distanceToSqr(target) + fovToTarget * 0.15)
-            }
-            .minByOrNull { it.score }
-            ?.player
+        return ANServiceRegistry.runtime.combatManager.findTarget(
+            CombatTargetProfile(
+                owner = "BowAim",
+                range = range.value.toDouble(),
+                players = targetPlayers.value,
+                hostiles = targetHostiles.value,
+                onlyAngryHostiles = targetAngry.value,
+                animals = targetAnimals.value,
+                sharedGroup = "combat-main",
+                predicate = predicate@ { combatTarget ->
+                    val target = combatTarget.entity as? LivingEntity ?: return@predicate false
+                    val rotation = calculateBowRotation(player, target)
+                    val fovToTarget = Rotation(player).fov(rotation)
+                    if (fovToTarget > maxFov) return@predicate false
+                    val point = predictedAimPoint(player, target, power)
+                    canSeePoint(player, point)
+                },
+                score = score@ { combatTarget ->
+                    val target = combatTarget.entity as? LivingEntity ?: return@score Double.MAX_VALUE
+                    val rotation = calculateBowRotation(player, target)
+                    val fovToTarget = Rotation(player).fov(rotation)
+                    player.distanceToSqr(target) + fovToTarget * 0.15
+                }
+            )
+        )?.entity as? LivingEntity
     }
 
-    private fun calculateBowRotation(player: Player, target: Player): Rotation {
+    private fun calculateBowRotation(player: Player, target: LivingEntity): Rotation {
         val power = BowItem.getPowerForTime(player.getTicksUsingItem()).coerceAtLeast(0.1f)
         val speed = ARROW_SPEED * power
         val eye = player.eyePosition
@@ -180,11 +205,13 @@ class ANBowAim : ANBaseModule(
         return Rotation(yaw, pitch).wrap()
     }
 
-    private fun predictedAimPoint(player: Player, target: Player, power: Float): Vec3 {
+    private fun predictedAimPoint(player: Player, target: LivingEntity, power: Float): Vec3 {
         val box = target.boundingBox
         val base = Vec3(target.x, target.y + box.ysize * aimHeight.value, target.z)
         val speed = (ARROW_SPEED * power).coerceAtLeast(0.1)
         var predicted = base
+
+        if (!predict.value) return predicted
 
         repeat(PREDICTION_ITERATIONS) {
             val diff = predicted.subtract(player.eyePosition)
@@ -235,8 +262,6 @@ class ANBowAim : ANBaseModule(
         if (player.isUsingItem) player.stopUsingItem()
         releaseCooldownTicks = RELEASE_COOLDOWN_TICKS
     }
-
-    private data class TargetScore(val player: Player, val score: Double)
 
     private companion object {
         private const val ARROW_SPEED = 3.0

@@ -36,11 +36,11 @@ public abstract class ANGameRendererMixin {
     private void updateANRenderCenter(DeltaTracker tickCounter, CallbackInfo info) {
         if (!ANServiceRegistry.INSTANCE.isInitialized()) return;
 
-        CameraRenderState camera = minecraft.gameRenderer.getGameRenderState().levelRenderState.cameraRenderState;
+        CameraRenderState camera = minecraft.gameRenderer.gameRenderState().levelRenderState.cameraRenderState;
         Matrix4f projection = new Matrix4f(camera.projectionMatrix);
         PoseStack matrices = new PoseStack();
         bobHurt(camera, matrices);
-        if (minecraft.gameRenderer.getGameRenderState().optionsRenderState.bobView) {
+        if (minecraft.gameRenderer.gameRenderState().optionsRenderState.bobView) {
             bobView(camera, matrices);
         }
         projection.mul(matrices.last().pose());

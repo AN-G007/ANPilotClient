@@ -16,7 +16,16 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 object ANRender2DEngine {
-    fun blur(context: GuiGraphicsExtractor, x: Float, y: Float, width: Float, height: Float, radius: Float, tintColor: Int, scissorArea: ScreenRectangle? = null) {
+    fun blur(
+        context: GuiGraphicsExtractor,
+        x: Float,
+        y: Float,
+        width: Float,
+        height: Float,
+        radius: Float,
+        tintColor: Int,
+        scissorArea: ScreenRectangle? = null
+    ) {
         blur(context, x, y, width, height, radius, radius, tintColor, scissorArea)
     }
 
@@ -56,7 +65,16 @@ object ANRender2DEngine {
         context.fill(x.roundToInt(), y.roundToInt(), (x + width).roundToInt(), (y + height).roundToInt(), color)
     }
 
-    fun imageRect(context: GuiGraphicsExtractor, texture: Identifier, x: Float, y: Float, width: Float, height: Float, color: Int, scissorArea: ScreenRectangle? = null) {
+    fun imageRect(
+        context: GuiGraphicsExtractor,
+        texture: Identifier,
+        x: Float,
+        y: Float,
+        width: Float,
+        height: Float,
+        color: Int,
+        scissorArea: ScreenRectangle? = null
+    ) {
         imageRect(context, texture, x, y, width, height, 0f, 0f, 1f, 1f, color, scissorArea)
     }
 
@@ -120,6 +138,37 @@ object ANRender2DEngine {
         )
     }
 
+    fun roundedImageRect(
+        context: GuiGraphicsExtractor,
+        texture: Identifier,
+        x: Float,
+        y: Float,
+        width: Float,
+        height: Float,
+        radius: Float,
+        textureRegionX: Int,
+        textureRegionY: Int,
+        color: Int,
+        scissorArea: ScreenRectangle? = null
+    ) {
+        if (width <= 0f || height <= 0f) return
+        context.guiRenderState.addGuiElement(
+            RoundedImageRectangleRenderState(
+                context.pose(),
+                texture,
+                x,
+                y,
+                width,
+                height,
+                radius,
+                color,
+                scissorArea,
+                textureRegionX,
+                textureRegionY
+            )
+        )
+    }
+
     fun decorImage(
         context: GuiGraphicsExtractor,
         texture: Identifier,
@@ -131,7 +180,21 @@ object ANRender2DEngine {
         color: Int,
         scissorArea: ScreenRectangle? = null
     ) {
-        decorImage(context, texture, centerX, centerY, width, height, rotationDegrees, 0f, 0f, 1f, 1f, color, scissorArea)
+        decorImage(
+            context,
+            texture,
+            centerX,
+            centerY,
+            width,
+            height,
+            rotationDegrees,
+            0f,
+            0f,
+            1f,
+            1f,
+            color,
+            scissorArea
+        )
     }
 
     fun decorImage(
@@ -229,7 +292,16 @@ object ANRender2DEngine {
         )
     }
 
-    fun roundedRect(context: GuiGraphicsExtractor, x: Float, y: Float, width: Float, height: Float, radius: Float, color: Int, scissorArea: ScreenRectangle? = null) {
+    fun roundedRect(
+        context: GuiGraphicsExtractor,
+        x: Float,
+        y: Float,
+        width: Float,
+        height: Float,
+        radius: Float,
+        color: Int,
+        scissorArea: ScreenRectangle? = null
+    ) {
         borderedRoundedRect(context, x, y, width, height, radius, 0f, color, color, scissorArea)
     }
 

@@ -6,7 +6,7 @@ import anpilot.client.features.event.ANEventPriority
 import anpilot.client.features.event.impl.GameLeftEvent
 import anpilot.client.features.event.impl.PlayerUpdateEvent
 import anpilot.client.bootstrap.ANServiceRegistry
-import anpilot.client.features.manager.ANFriendManager
+import anpilot.client.features.manager.CombatTargetProfile
 import anpilot.client.features.manager.inventory.Inventory
 import anpilot.client.features.manager.rotation.RotationUtil
 import anpilot.client.features.manager.rotation.Rotation
@@ -30,15 +30,7 @@ import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.EntitySelector
 import net.minecraft.world.entity.EquipmentSlotGroup
 import net.minecraft.world.entity.ai.attributes.Attributes
-import net.minecraft.world.entity.LivingEntity
-import net.minecraft.world.entity.animal.Animal
-import net.minecraft.world.entity.Mob
-import net.minecraft.world.entity.NeutralMob
-import net.minecraft.world.entity.monster.Enemy
-import net.minecraft.world.entity.monster.Monster
-import net.minecraft.world.entity.monster.Shulker
 import net.minecraft.world.entity.player.Player
-import net.minecraft.world.entity.projectile.Projectile
 import net.minecraft.world.entity.projectile.ProjectileUtil
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.enchantment.Enchantments
@@ -85,6 +77,7 @@ class ANKillAura : ANBaseModule(
     })
 
     val targetPlayers = addSetting(ANSetting("Players", true) { isPage(Page.TARGET) })
+    val ignoreNPCPlayers = addSetting(ANSetting("IgnoreNPC", true) { isPage(Page.TARGET) && targetPlayers.value })
     val targetHostiles = addSetting(ANSetting("Hostiles", true) { isPage(Page.TARGET) })
     val targetAngry = addSetting(ANSetting("OnlyAngry", true) { isPage(Page.TARGET) && targetHostiles.value })
     val targetAnimals = addSetting(ANSetting("Animals", false) { isPage(Page.TARGET) })
@@ -200,7 +193,7 @@ class ANKillAura : ANBaseModule(
                     pitchStep = 180.0f
                 )
             }
-            
+
         } else {
             resetAttackRotation(player)
         }
@@ -217,7 +210,10 @@ class ANKillAura : ANBaseModule(
         val player = mc.player ?: return
         val delayFirstHit = shouldDelayFirstHitForReadyGate(player, target, rotation)
 
-        if (rotation != null && (rotate.value == RotateMode.GRIM || !ANServiceRegistry.runtime.rotationManager.isRotationReached(rotation))) {
+        if (rotation != null && (rotate.value == RotateMode.GRIM || !ANServiceRegistry.runtime.rotationManager.isRotationReached(
+                rotation
+            ))
+        ) {
             ANServiceRegistry.runtime.rotationManager.sendInstantRotation(rotation)
         }
 
@@ -374,7 +370,12 @@ class ANKillAura : ANBaseModule(
                 var y = 0.05
                 while (y <= box.ysize) {
                     val point = Vec3(target.x + x, target.y + y, target.z + z)
-                    if (player.eyePosition.distanceToSqr(point) <= range.value * range.value && canSeePoint(player, target, point)) {
+                    if (player.eyePosition.distanceToSqr(point) <= range.value * range.value && canSeePoint(
+                            player,
+                            target,
+                            point
+                        )
+                    ) {
                         return point
                     }
                     y += 0.25
@@ -463,10 +464,10 @@ class ANKillAura : ANBaseModule(
 
         (mc.gameMode as? ANMultiPlayerGameModeAccessor)?.`anpilot$ensureHasSentCarriedItem`()
 
-        
+
         connection.send(ServerboundAttackPacket(entity.id))
 
-        
+
         if (swing.value) {
             player.swing(InteractionHand.MAIN_HAND)
         } else {
@@ -490,14 +491,18 @@ class ANKillAura : ANBaseModule(
     private fun canHitTarget(player: Player, entity: Entity): Boolean {
         return entity !== player &&
                 entity.isAlive &&
-                isValidTarget(entity) &&
+                ANServiceRegistry.runtime.combatManager.isValidTarget(
+                    entity,
+                    combatTargetProfile(range.value.toDouble())
+                ) &&
                 targetDistanceSqr(player, entity) <= range.value * range.value
     }
 
     private fun resolveRayTraceTarget(player: Player, target: Entity, rotation: Rotation?): Entity? {
         if (rayTrace.value == RayTraceMode.OFF) return target
 
-        val hit = rayTraceEntity(player, rotation ?: Rotation(player.yRot, player.xRot), range.value.toDouble()) ?: return null
+        val hit = rayTraceEntity(player, rotation ?: Rotation(player.yRot, player.xRot), range.value.toDouble())
+            ?: return null
         val hitEntity = hit.entity
         return when (rayTrace.value) {
             RayTraceMode.OFF -> target
@@ -541,56 +546,32 @@ class ANKillAura : ANBaseModule(
     }
 
     private fun getAuraTarget(): Entity? {
-        val player = mc.player ?: return null
-        val level = mc.level ?: return null
-        val maxDistance = searchRange.value * searchRange.value
-
-        val box = player.boundingBox.inflate(searchRange.value.toDouble())
-        return level.getEntities(player, box)
-            .asSequence()
-            .filter { it.isAlive && isValidTarget(it) }
-            .filter { targetDistanceSqr(player, it) <= maxDistance }
-            .minByOrNull { targetDistanceSqr(player, it) }
+        return ANServiceRegistry.runtime.combatManager.findTarget(
+            combatTargetProfile(searchRange.value.toDouble())
+        )?.entity
     }
 
     private fun targetDistanceSqr(player: Player, entity: Entity): Double {
         return entity.boundingBox.distanceToSqr(player.eyePosition)
     }
 
-    private fun isValidTarget(entity: Entity): Boolean {
-        if (isValidProjectile(entity)) return true
-        if (entity !is LivingEntity) return false
-        if (entity is Player) {
-            if (!targetPlayers.value || entity.isSpectator || entity.isCreative) return false
-            return !ANFriendManager.isFriend(entity.name.string)
-        }
-
-        if (targetHostiles.value && entity is Shulker) return true
-        if (targetHostiles.value && (entity is Monster || entity is Enemy)) return isHostileTarget(entity)
-        if (targetAnimals.value && entity is Animal) return true
-        return false
+    private fun combatTargetProfile(range: Double): CombatTargetProfile {
+        return CombatTargetProfile(
+            owner = "KillAura",
+            range = range,
+            players = targetPlayers.value,
+            hostiles = targetHostiles.value,
+            onlyAngryHostiles = targetAngry.value,
+            animals = targetAnimals.value,
+            projectiles = true,
+            sharedGroup = "combat-main",
+            predicate = { target -> !isIgnoredNPCPlayer(target.entity) }
+        )
     }
 
-    private fun isHostileTarget(entity: LivingEntity): Boolean {
-        if (!targetAngry.value) return true
-        val player = mc.player ?: return false
-        if (entity is NeutralMob && entity.isAngry) {
-            val target = entity.target
-            return target == null || target === player
-        }
-        val mob = entity as? Mob ?: return false
-        return mob.target === player || mob.lastHurtByMob === player || mob.isAggressive
-    }
-
-
-    private fun isValidProjectile(entity: Entity): Boolean {
-        val projectile = entity as? Projectile ?: return false
-        if (!projectile.isPickable || !projectile.isAttackable) return false
-        val owner = projectile.owner
-        val player = mc.player
-        if (owner === player) return false
-        if (owner is Player && ANFriendManager.isFriend(owner.name.string)) return false
-        return true
+    private fun isIgnoredNPCPlayer(entity: Entity): Boolean {
+        if (!ignoreNPCPlayers.value || entity !is Player) return false
+        return mc.connection?.getPlayerInfo(entity.uuid) == null
     }
 
     private fun getAuraWeapon(): WeaponSlot {
