@@ -79,8 +79,8 @@ Linux / macOS:
 
 ## 打赏支持
 
-如果这个项目对你有帮助，可以支持一哈作者，awa~
+如果这个项目对你有帮助，可以支持赞助一下作者~
 
-| 收款码 | B站充电 |
+| 赞助码 | B站充电 |
 | --- | --- |
 | <img src="src/main/resources/assets/anpilotclient/IMG_1542(20260728-230408).JPG" alt="打赏收款码" width="260" /> | [点击前往 B站主页充电](https://b23.tv/QC32wv4) |
